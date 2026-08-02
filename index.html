@@ -401,6 +401,24 @@ table.simple td{padding:9px 8px;border-bottom:1px solid #f0f2fa}
 
 /* ---------- Uitvoer/invoer ---------- */
 .dl-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+
+/* ---------- Multi-oplaai ---------- */
+.up-status{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:12px;background:#f8f9ff;border:1px solid #eef0f8;margin-bottom:7px;font-size:.87rem}
+.up-status .sp{width:120px;height:8px;background:#e5e9f5;border-radius:999px;overflow:hidden;flex:none}
+.up-status .sp>i{display:block;height:100%;background:linear-gradient(90deg,var(--green),var(--teal));border-radius:999px;transition:width .3s}
+.up-status .ico{font-size:1.15rem}
+.up-status.done{border-color:#bbf7d0;background:#f0fdf4}
+.up-status.err{border-color:#fecaca;background:#fef2f2}
+.thumb-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.thumb{position:relative;width:74px;height:74px;border-radius:12px;overflow:hidden;border:2px solid #e5e9f5;box-shadow:var(--shadow)}
+.thumb img{width:100%;height:100%;object-fit:cover}
+.thumb .x{position:absolute;top:2px;right:2px;background:rgba(0,0,0,.65);color:#fff;border-radius:50%;width:20px;height:20px;font-size:.75rem;line-height:20px;text-align:center;cursor:pointer;font-weight:800}
+.thumb-add{width:74px;height:74px;border:2px dashed #c7cdf0;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--muted);cursor:pointer;font-size:.68rem;text-align:center;background:#fafbff}
+.thumb-add:hover{border-color:var(--brand);color:var(--brand)}
+.img-gallery{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.img-gallery figure{margin:0;width:180px;border:1px solid #eef0f8;border-radius:12px;overflow:hidden;box-shadow:var(--shadow)}
+.img-gallery img{width:100%;height:130px;object-fit:cover;display:block}
+.img-gallery figcaption{font-size:.7rem;color:var(--muted);padding:6px 8px;text-align:center}
 </style>
 </head>
 <body>
@@ -664,15 +682,19 @@ table.simple td{padding:9px 8px;border-bottom:1px solid #f0f2fa}
         <div style="margin-bottom:10px">
           <input type="text" id="upName" placeholder="Vaknaam (bv. Geskiedenis: Die VOC)" style="width:100%;padding:12px;border:2px solid #e5e9f5;border-radius:12px">
         </div>
-        <textarea id="upText" rows="10" placeholder="Plak jou studiemateriaal hier... (kopies van notas, opsommings, vrae en antwoorde)" style="width:100%;padding:12px;border:2px solid #e5e9f5;border-radius:12px;resize:vertical"></textarea>
-        <div class="upload-drop mt" id="upDrop">
+        <div class="upload-drop" id="upDrop">
           <span class="u-ico">📁</span>
-          <p><b>Klik om 'n .txt- of .md-lêer te kies</b><br>of sleep dit hierheen</p>
-          <input type="file" id="upFile" accept=".txt,.md,.markdown">
+          <p><b>Sleep of klik om lêers te kies</b><br>Jy kan <b>MEER AS EEN</b> op een slag kies:<br>📸 foto's • 📊 Excel (.xlsx) • 📝 Word (.docx) • 📄 PDF • 📃 teks (.txt/.md)</p>
+          <input type="file" id="upFile" accept="image/*,.xlsx,.xls,.docx,.pdf,.txt,.md,.markdown" multiple>
         </div>
-        <button class="btn btn-primary btn-block mt" onclick="createSubject()">➕ Skep vak uit materiaal</button>
+        <div id="upProgress" class="mt"></div>
+        <div id="upImages" class="mt"></div>
+        <div class="fld mt"><label>Gedrekteerde teks — jy kan dit regstel voor jy die vak skep</label>
+          <textarea id="upText" rows="10" placeholder="Kies lêers hierbo — die teks word outomaties hier ingesit. Jy kan ook self teks byvoeg of plak." style="width:100%;padding:12px;border:2px solid #e5e9f5;border-radius:12px;resize:vertical"></textarea>
+        </div>
+        <button class="btn btn-primary btn-block mt" onclick="createSubject()">➕ Skep vak uit hierdie materiaal</button>
         <div class="mt">
-          <div class="section-title" style="margin-top:6px"><span class="st-ico">💡</span> Wenk — formaat</div>
+          <div class="section-title" style="margin-top:6px"><span class="st-ico">💡</span> Wenk — formaat in teks</div>
           <div class="fmt-hint"># Opsommings
 ## Opsomming: Naam van onderwerp
 - punt een
@@ -681,6 +703,7 @@ table.simple td{padding:9px 8px;border-bottom:1px solid #f0f2fa}
 # Vrae en antwoorde (opsioneel)
 V: Wat is 'n sel?
 A: 'n Bron van elektriese energie.</div>
+          <p class="print-note mt">⚠️ Foto-herkenning (OCR) en Excel/Word/PDF-lees benodig internet die eerste keer — die enjin word outomaties afgelaai.</p>
         </div>
       </div>
       <div>
@@ -1805,6 +1828,11 @@ function renderStudy(){
         </div>
       </div>`;
     }).join('')}`;
+
+  if(s.images&&s.images.length){
+    document.getElementById('studySummary').innerHTML+='<div class="card mt"><div class="section-title" style="margin-top:0"><span class="st-ico">🖼️</span> Beelde uit die studiemateriaal</div><div class="img-gallery">'
+      +s.images.map((im,i)=>'<figure><img src="'+im+'" alt="Beeld '+(i+1)+'"><figcaption>Beeld '+(i+1)+'</figcaption></figure>').join('')+'</div></div>';
+  }
   document.getElementById('studyKeywords').innerHTML=`<div class="card"><h3 style="margin-bottom:8px">🔑 Sleutelwoorde — leer hierdie terme!</h3>
     <div class="keyword-grid">${s.keywords.map(k=>`<div class="kw-card"><b>${esc(k.term)}</b><p>${esc(k.def)}</p></div>`).join('')}</div></div>`;
   document.getElementById('studyMindmap').innerHTML=`<div class="mm-wrap">${mindmapSVG(s.mindmap)}</div><p class="print-note mt" style="text-align:center">💡 Klik op 'n tak om na die regte opsomming te spring.</p>`;
@@ -3014,25 +3042,7 @@ function renderUpload(){
       <input type="radio" ${s.id===DB.activeSubject?'checked':''} onclick="event.stopPropagation();switchSubject('${s.id}')">
       <span>${s.emoji} ${esc(s.name)}</span>
     </div>`).join('');
-  const drop=document.getElementById('upDrop');
-  drop.onclick=()=>document.getElementById('upFile').click();
-  const fileInput=document.getElementById('upFile');
-  fileInput.onchange=()=>{
-    const f=fileInput.files[0];
-    if(!f)return;
-    const reader=new FileReader();
-    reader.onload=e=>{document.getElementById('upText').value=e.target.result;document.getElementById('upName').value=f.name.replace(/\.(txt|md|markdown)$/i,'')};
-    reader.readAsText(f);
-  };
-  drop.addEventListener('dragover',e=>e.preventDefault());
-  drop.addEventListener('drop',e=>{
-    e.preventDefault();
-    const f=e.dataTransfer.files[0];
-    if(!f)return;
-    const reader=new FileReader();
-    reader.onload=ev=>{document.getElementById('upText').value=ev.target.result;document.getElementById('upName').value=f.name.replace(/\.(txt|md|markdown)$/i,'')};
-    reader.readAsText(f);
-  });
+  setupUploadHandlers();
 }
 function deleteSubject(id){
   if(!confirm('Vee hierdie vak uit?'))return;
@@ -3115,10 +3125,16 @@ function parseSubject(name,text){
     customQ};
 }
 function createSubject(){
-  const name=document.getElementById('upName').value.trim();
+  let name=document.getElementById('upName').value.trim();
   const text=document.getElementById('upText').value.trim();
-  if(!name||!text){modal("<h3>⚠️ Nog nie reg nie</h3><p>Gee eers die vak 'n naam en plak jou studiemateriaal in.</p><button class='btn btn-primary btn-block mt' onclick='closeModal()'>OK</button>");return}
+  if(!name){
+    const files=document.getElementById('upFile').files;
+    if(files.length)name=files[0].name.replace(/\.(txt|md|markdown|xlsx|docx|pdf|jpg|jpeg|png)$/i,'');
+  }
+  if(!name||!text){modal("<h3>⚠️ Nog nie reg nie</h3><p>Gee die vak 'n naam en laai materiaal op (of plak teks).</p><button class='btn btn-primary btn-block mt' onclick='closeModal()'>OK</button>");return}
   const data=parseSubject(name,text);
+  data.images=pendingImages.slice(0,12);
+  pendingImages=[];
   DB.subjects[data.id]={created:Date.now(),custom:true,data};
   saveDB();
   refreshSubjectSelect();
@@ -3134,6 +3150,214 @@ function createSubject(){
     <button class="btn btn-primary btn-block" onclick="closeModal();go('study')">📖 Begin leer!</button>`);
   saveDB();
   renderUpload();
+}
+/* ================= MULTI-OPLAAI: FOTO'S, EXCEL, WORD, PDF ================= */
+const UP_CDN={
+  xlsx:'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js',
+  mammoth:'https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js',
+  pdfjs:'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js',
+  pdfworker:'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js',
+  tesseract:'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js'
+};
+let pendingImages=[]; // data-URI's wat in die vak ingebed word
+let upBusy=false;
+function loadScript(src){
+  return new Promise((res,rej)=>{
+    if(document.querySelector('script[src="'+src+'"]'))return res();
+    const s=document.createElement('script');
+    s.src=src;s.onload=res;s.onerror=()=>rej(new Error('Kon nie laai: '+src));
+    document.head.appendChild(s);
+  });
+}
+function downscaleImage(file,maxW,maxH,q){
+  return new Promise((res,rej)=>{
+    const img=new Image();
+    const url=URL.createObjectURL(file);
+    img.onload=()=>{
+      const scale=Math.min(1,maxW/img.width,maxH/img.height);
+      const w=Math.max(1,Math.round(img.width*scale)),h=Math.max(1,Math.round(img.height*scale));
+      const cv=document.createElement('canvas');cv.width=w;cv.height=h;
+      cv.getContext('2d').drawImage(img,0,0,w,h);
+      URL.revokeObjectURL(url);
+      res(cv.toDataURL('image/jpeg',q));
+    };
+    img.onerror=()=>{URL.revokeObjectURL(url);rej(new Error('Kan nie die prent lees nie'))};
+    img.src=url;
+  });
+}
+function appendUpText(header,text){
+  const ta=document.getElementById('upText');
+  const block=(header+'\n'+String(text||'').trim()).trim();
+  ta.value=(ta.value?ta.value.replace(/\s+$/,'')+'\n\n':'')+block+'\n';
+  ta.scrollTop=ta.scrollHeight;
+}
+function upRow(name){
+  const wrap=document.getElementById('upProgress');
+  const d=document.createElement('div');
+  d.className='up-status';
+  d.innerHTML='<span class="ico">⏳</span><div style="flex:1"><b>'+esc(name)+'</b> <span class="st"></span></div><span class="sp"><i style="width:0%"></i></span>';
+  wrap.appendChild(d);
+  return {
+    set(txt,pct){const s=d.querySelector('.st');if(s)s.textContent=txt;if(pct!==undefined)d.querySelector('.sp>i').style.width=Math.round(pct*100)+'%'},
+    done(txt){d.classList.add('done');d.querySelector('.ico').textContent='✅';this.set(txt||'',1)},
+    fail(txt){d.classList.add('err');d.querySelector('.ico').textContent='⚠️';this.set(txt||'',0)}
+  };
+}
+function renderUpImages(){
+  const strip=document.getElementById('upImages');
+  if(!pendingImages.length){strip.innerHTML='';return}
+  strip.innerHTML='<div class="section-title" style="margin-top:0"><span class="st-ico">🖼️</span> Beelde wat by die vak gevoeg word</div><div class="thumb-row">'
+    +pendingImages.map((im,i)=>'<div class="thumb"><img src="'+im+'" alt="Beeld '+(i+1)+'"><span class="x" onclick="removePendingImage('+i+')">✕</span></div>').join('')
+    +'<div class="thumb-add" onclick="document.getElementById(\'upFile\').click()">➕<br>Kies meer</div></div>';
+}
+function removePendingImage(i){
+  pendingImages.splice(i,1);
+  renderUpImages();
+}
+/* ---------- Foto OCR ---------- */
+async function ocrImage(dataUrl,row){
+  await loadScript(UP_CDN.tesseract);
+  row.set('Laai OCR-enjin…',0.05);
+  const opts={logger:m=>{if(m.status==='recognizing text')row.set('Lees teks… '+(m.progress<0.1?'':Math.round(m.progress*100)+'%'),0.1+m.progress*0.85)}};
+  try{
+    const worker=await Tesseract.createWorker('afr',1,opts);
+    row.set('Lees teks…',0.5);
+    const r=await worker.recognize(dataUrl);
+    await worker.terminate();
+    return (r&&r.data&&r.data.text)||'';
+  }catch(e){
+    row.set('Probeer Engels…',0.5);
+    try{
+      const w=await Tesseract.createWorker('eng',1,opts);
+      const r=await w.recognize(dataUrl);
+      await w.terminate();
+      return (r&&r.data&&r.data.text)||'';
+    }catch(e2){throw new Error('OCR kon nie werk nie — is jy aanlyn?')}
+  }
+}
+/* ---------- Excel ---------- */
+async function readXlsx(file,row){
+  await loadScript(UP_CDN.xlsx);
+  row.set('Lees Excel…',0.3);
+  const buf=await file.arrayBuffer();
+  const wb=XLSX.read(buf);
+  const out=[];
+  wb.SheetNames.forEach((name,si)=>{
+    out.push('## Opsomming: '+name);
+    const rows=XLSX.utils.sheet_to_json(wb.Sheets[name],{header:1,defval:''});
+    rows.forEach(r=>{
+      const cells=String(r).split(',').map(s=>s.trim()).filter(Boolean);
+      if(cells.length)out.push('- '+cells.join(' | '));
+    });
+    row.set('Excel verwerk ('+(si+1)+'/'+wb.SheetNames.length+')',0.3+0.6*(si+1)/wb.SheetNames.length);
+  });
+  return out.join('\n');
+}
+/* ---------- Word ---------- */
+async function readDocx(file,row,images){
+  await loadScript(UP_CDN.mammoth);
+  row.set('Lees Word…',0.3);
+  const arrayBuffer=await file.arrayBuffer();
+  const result=await mammoth.convertToHtml({arrayBuffer},{
+    convertImage:mammoth.images.imgElement(img=>{
+      return img.read('base64').then(b64=>{
+        const type=img.contentType||'image/png';
+        const src='data:'+type+';base64,'+b64;
+        images.push(src);
+        return {src};
+      });
+    })
+  });
+  const div=document.createElement('div');
+  div.innerHTML=result.value;
+  return (div.innerText||div.textContent||'').trim();
+}
+/* ---------- PDF ---------- */
+async function readPdf(file,row){
+  await loadScript(UP_CDN.pdfjs);
+  await loadScript(UP_CDN.pdfworker);
+  pdfjsLib.GlobalWorkerOptions.workerSrc=UP_CDN.pdfworker;
+  row.set('Lees PDF…',0.2);
+  const buf=await file.arrayBuffer();
+  const doc=await pdfjsLib.getDocument({data:buf}).promise;
+  const out=[];
+  for(let p=1;p<=doc.numPages;p++){
+    const page=await doc.getPage(p);
+    const tc=await page.getTextContent();
+    const line=tc.items.map(i=>i.str).join(' ');
+    out.push('— Bladsy '+p+' —\n'+line);
+    row.set('PDF bladsy '+p+'/'+doc.numPages,0.2+0.75*p/doc.numPages);
+  }
+  return out.join('\n\n');
+}
+/* ---------- Hoof-vloei: meer as een lêer ---------- */
+async function handleFiles(files){
+  if(upBusy){alert('Wag asseblief — die vorige lêers is nog besig.');return}
+  upBusy=true;
+  const list=[...files];
+  const done=document.getElementById('upDone');
+  if(done)done.disabled=true;
+  for(let i=0;i<list.length;i++){
+    const f=list[i];
+    const name=f.name||('Lêer '+(i+1));
+    const row=upRow(name+' ('+(i+1)+'/'+list.length+')');
+    try{
+      const lower=name.toLowerCase();
+      if(lower.match(/\.(txt|md|markdown)$/)){
+        row.set('Lees teks…',0.4);
+        const t=await f.text();
+        appendUpText('## Notas uit '+name,t);
+        row.done('Teks gelees');
+      }
+      else if(f.type&&f.type.startsWith('image/')){
+        row.set('Maak prent reg…',0.1);
+        const small=await downscaleImage(f,1400,1800,0.8);
+        const text=await ocrImage(small,row);
+        row.set('Stoor beeld…',0.96);
+        const store=await downscaleImage(f,640,900,0.6);
+        pendingImages.push(store);
+        renderUpImages();
+        appendUpText('## Opsomming: Uit foto '+name,(text||'(Geen teks herken nie — jy kan hier self tik)'));
+        row.done(text?'Teks herken en beeld bygevoeg':'Prent bygevoeg');
+      }
+      else if(lower.endsWith('.xlsx')||lower.endsWith('.xls')){
+        appendUpText('## Opsomming: Uit Excel '+name,await readXlsx(f,row));
+        row.done('Excel gelees');
+      }
+      else if(lower.endsWith('.docx')){
+        const imgs=[];
+        const text=await readDocx(f,row,imgs);
+        imgs.forEach(im=>pendingImages.push(im));
+        renderUpImages();
+        appendUpText('## Opsomming: Uit Word '+name,text);
+        row.done('Word gelees'+(imgs.length?' + '+imgs.length+' beeld(e)':''));
+      }
+      else if(lower.endsWith('.pdf')){
+        appendUpText('## Opsomming: Uit PDF '+name,await readPdf(f,row));
+        row.done('PDF gelees');
+      }
+      else{
+        row.fail('Ondersteunde tipes: foto, .xlsx, .docx, .pdf, .txt, .md');
+      }
+    }catch(e){
+      row.fail(e.message||'Kon nie verwerk nie');
+    }
+  }
+  upBusy=false;
+  if(done)done.disabled=false;
+}
+function setupUploadHandlers(){
+  const drop=document.getElementById('upDrop');
+  const input=document.getElementById('upFile');
+  drop.onclick=()=>input.click();
+  input.onchange=()=>{if(input.files.length)handleFiles(input.files)};
+  drop.addEventListener('dragover',e=>{e.preventDefault();drop.style.borderColor='#5b3df5'});
+  drop.addEventListener('dragleave',()=>{drop.style.borderColor='#c7cdf0'});
+  drop.addEventListener('drop',e=>{
+    e.preventDefault();
+    drop.style.borderColor='#c7cdf0';
+    if(e.dataTransfer.files.length)handleFiles(e.dataTransfer.files);
+  });
 }
 studyTabs();
 init();
