@@ -1,0 +1,3142 @@
+<!DOCTYPE html>
+<html lang="af">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TutorLeer — Slim Leer Platform</title>
+<style>
+:root{
+  --bg:#f3f5fb; --card:#ffffff; --ink:#1e2440; --muted:#6b7290;
+  --brand:#5b3df5; --brand2:#8b5cf6;
+  --blue:#3b82f6; --sky:#0ea5e9; --green:#22c55e; --teal:#14b8a6;
+  --amber:#f59e0b; --orange:#f97316; --pink:#ec4899; --red:#ef4444;
+  --purple:#8b5cf6; --slate:#64748b;
+  --r:18px; --r-sm:12px;
+  --shadow:0 4px 14px rgba(30,36,64,.08);
+  --shadow-lg:0 12px 32px rgba(30,36,64,.16);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:'Segoe UI',system-ui,-apple-system,Roboto,'Helvetica Neue',Arial,sans-serif;
+  background:var(--bg);color:var(--ink);line-height:1.55;
+  min-height:100vh;
+}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input,textarea,select{font-family:inherit;font-size:1rem;color:var(--ink)}
+h1,h2,h3,h4{line-height:1.25}
+.hidden{display:none!important}
+
+.appbar{
+  position:sticky;top:0;z-index:60;
+  background:linear-gradient(120deg,#4f2ef4,#8b5cf6 60%,#d946ef);
+  color:#fff;box-shadow:var(--shadow-lg);
+}
+.appbar-inner{max-width:1100px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.15rem;letter-spacing:.3px}
+.logo .badge{font-size:1.7rem}
+.subject-chip{
+  margin-left:auto;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);
+  padding:6px 12px;border-radius:999px;font-size:.85rem;font-weight:600;display:flex;gap:6px;align-items:center;
+}
+.subject-chip select{background:transparent;color:#fff;border:none;font-weight:700;font-size:.85rem;outline:none}
+.subject-chip option{color:var(--ink)}
+
+.nav{
+  max-width:1100px;margin:0 auto;padding:6px 10px 10px;
+  display:flex;gap:8px;flex-wrap:wrap;justify-content:center;
+}
+.nav button{
+  display:flex;flex-direction:column;align-items:center;gap:2px;
+  padding:8px 16px;border-radius:14px;color:rgba(255,255,255,.92);
+  font-weight:700;font-size:.95rem;transition:.15s;min-width:86px;
+  border:1px solid transparent;
+}
+.nav button .ico{font-size:1.35rem}
+.nav button:hover{background:rgba(255,255,255,.14)}
+.nav button.active{background:#fff;color:var(--brand);border-color:#fff}
+.nav .badge-dot{position:relative}
+.nav .count-pill{
+  position:absolute;top:2px;right:8px;background:var(--red);color:#fff;
+  font-size:.62rem;font-weight:800;border-radius:999px;padding:1px 6px;border:2px solid #fff;
+}
+
+main{max-width:1100px;margin:0 auto;padding:18px 16px 90px}
+.view{display:none;animation:fadeUp .25s ease}
+.view.active{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{transform:scale(.85);opacity:0}100%{transform:scale(1);opacity:1}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+.page-head{margin-bottom:16px}
+.page-head h1{font-size:1.7rem;font-weight:800;display:flex;align-items:center;gap:10px}
+.page-head p{color:var(--muted);margin-top:2px}
+
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:18px}
+.grid{display:grid;gap:14px}
+.grid.cols-2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.grid.cols-3{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.grid.cols-4{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
+.mt{margin-top:14px}.mb{margin-bottom:14px}
+
+.hero{
+  background:linear-gradient(120deg,#4f2ef4,#7c3aed 55%,#d946ef);
+  color:#fff;border-radius:22px;padding:24px;box-shadow:var(--shadow-lg);
+  display:flex;gap:22px;align-items:center;flex-wrap:wrap;margin-bottom:16px;
+}
+.hero .h-text{flex:1;min-width:240px}
+.hero h1{font-size:1.6rem;font-weight:800}
+.hero p{opacity:.92;margin-top:4px}
+.hero .h-stats{display:flex;gap:18px;flex-wrap:wrap}
+.stat-mini{text-align:center;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);border-radius:16px;padding:10px 16px;min-width:96px}
+.stat-mini .n{font-size:1.45rem;font-weight:800}
+.stat-mini .l{font-size:.72rem;text-transform:uppercase;letter-spacing:.6px;opacity:.9}
+
+.ring-wrap{position:relative;width:150px;height:150px;flex:none}
+.ring-wrap svg{transform:rotate(-90deg)}
+.ring-bg{fill:none;stroke:rgba(255,255,255,.25);stroke-width:13}
+.ring-fg{fill:none;stroke:#fde047;stroke-width:13;stroke-linecap:round;transition:stroke-dashoffset .8s ease}
+.ring-label{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800}
+.ring-label .p{font-size:1.7rem}
+.ring-label .t{font-size:.68rem;text-transform:uppercase;letter-spacing:.8px;opacity:.85}
+
+.topic-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px dashed #e5e9f5}
+.topic-row:last-child{border-bottom:none}
+.topic-row .t-ico{font-size:1.4rem;width:40px;height:40px;display:flex;align-items:center;justify-content:center;background:#f1f3fb;border-radius:12px}
+.topic-row .t-info{flex:1;min-width:0}
+.topic-row .t-name{font-weight:700;font-size:.92rem;display:flex;justify-content:space-between;gap:8px}
+.topic-row .t-pct{font-weight:800;color:var(--brand)}
+.bar{height:10px;background:#eef0f8;border-radius:999px;overflow:hidden;margin-top:5px}
+.bar > i{display:block;height:100%;border-radius:999px;transition:width .6s ease}
+.level-pill{font-size:.7rem;font-weight:800;padding:2px 10px;border-radius:999px;text-transform:uppercase;letter-spacing:.5px}
+
+.btn{
+  display:inline-flex;align-items:center;gap:8px;justify-content:center;
+  padding:11px 18px;border-radius:14px;font-weight:700;font-size:.95rem;
+  transition:.15s;box-shadow:var(--shadow);user-select:none;
+}
+.btn:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg)}
+.btn:active{transform:scale(.97)}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.btn-primary{background:linear-gradient(120deg,var(--brand),var(--purple));color:#fff}
+.btn-green{background:linear-gradient(120deg,#16a34a,#22c55e);color:#fff}
+.btn-blue{background:linear-gradient(120deg,#2563eb,#3b82f6);color:#fff}
+.btn-orange{background:linear-gradient(120deg,#ea580c,#f97316);color:#fff}
+.btn-pink{background:linear-gradient(120deg,#db2777,#ec4899);color:#fff}
+.btn-teal{background:linear-gradient(120deg,#0d9488,#14b8a6);color:#fff}
+.btn-amber{background:linear-gradient(120deg,#d97706,#f59e0b);color:#fff}
+.btn-gray{background:#eef0f8;color:var(--ink)}
+.btn-outline{background:#fff;border:2px solid #dfe3f2;color:var(--ink);box-shadow:none}
+.btn-sm{padding:7px 13px;font-size:.85rem;border-radius:11px}
+.btn-lg{padding:14px 26px;font-size:1.05rem;border-radius:16px}
+.btn-block{width:100%}
+
+.tile{
+  background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);
+  padding:18px;cursor:pointer;transition:.16s;border:2px solid transparent;text-align:left;
+}
+.tile:hover{transform:translateY(-4px);box-shadow:var(--shadow-lg);border-color:var(--brand)}
+.tile .t-ico{font-size:2rem;display:inline-block}
+.tile h3{font-size:1.02rem;font-weight:800;margin-top:8px}
+.tile p{color:var(--muted);font-size:.84rem;margin-top:4px}
+.tile .chip{display:inline-block;margin-top:8px;font-size:.7rem;font-weight:700;padding:3px 10px;border-radius:999px;background:#eef0f8;color:var(--muted)}
+
+.acc{border:1px solid #e5e9f5;border-radius:var(--r-sm);margin-bottom:10px;background:#fff;overflow:hidden;box-shadow:var(--shadow)}
+.acc-head{width:100%;display:flex;align-items:center;gap:12px;padding:14px 16px;font-weight:800;font-size:1rem;text-align:left;transition:.15s}
+.acc-head:hover{background:#f8f9ff}
+.acc-head .acc-ico{font-size:1.35rem}
+.acc-head .arrow{margin-left:auto;transition:.2s;color:var(--muted)}
+.acc.open .acc-head .arrow{transform:rotate(180deg)}
+.acc-body{display:none;padding:4px 16px 16px;border-top:1px dashed #e5e9f5}
+.acc.open .acc-body{display:block;animation:fadeUp .2s ease}
+.acc-body ul{padding-left:22px;margin:8px 0}
+.acc-body li{margin:5px 0}
+.acc-body .note{background:#fffbeb;border:1px solid #fde68a;border-radius:12px;padding:10px 14px;margin:10px 0;font-size:.92rem}
+.acc-body .tip{background:#ecfdf5;border:1px solid #a7f3d0;border-radius:12px;padding:10px 14px;margin:10px 0;font-size:.92rem}
+.acc-body .warn{background:#fef2f2;border:1px solid #fecaca;border-radius:12px;padding:10px 14px;margin:10px 0;font-size:.92rem}
+.keyword-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px;margin-top:10px}
+.kw-card{background:#f8f9ff;border:1px solid #e5e9f5;border-radius:12px;padding:10px 14px}
+.kw-card b{color:var(--brand)}
+.kw-card p{font-size:.88rem;color:var(--muted);margin-top:2px}
+
+/* ---------- Flashcards ---------- */
+.fc-stage{max-width:520px;margin:0 auto;perspective:1200px}
+.fc-card{position:relative;width:100%;min-height:270px;cursor:pointer;transform-style:preserve-3d;transition:transform .5s}
+.fc-card.flipped{transform:rotateY(180deg)}
+.fc-face{position:absolute;inset:0;backface-visibility:hidden;border-radius:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:26px;text-align:center;box-shadow:var(--shadow-lg)}
+.fc-front{background:linear-gradient(135deg,#4f2ef4,#8b5cf6);color:#fff}
+.fc-front .q{font-size:1.25rem;font-weight:800}
+.fc-front .hint{position:absolute;bottom:14px;font-size:.75rem;opacity:.75}
+.fc-back{background:#fff;transform:rotateY(180deg);border:3px solid var(--brand)}
+.fc-back .a{font-size:1.1rem;font-weight:700;color:var(--ink)}
+.fc-meta{display:flex;justify-content:space-between;align-items:center;margin:14px auto 0;max-width:520px}
+.fc-progress{height:8px;background:#e5e9f5;border-radius:999px;max-width:520px;margin:10px auto;overflow:hidden}
+.fc-progress > i{display:block;height:100%;background:linear-gradient(90deg,var(--brand),var(--pink));border-radius:999px;transition:width .4s}
+.fc-actions{display:flex;gap:10px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+
+/* ---------- Quiz ---------- */
+.q-wrap{max-width:760px;margin:0 auto}
+.q-box{background:#fff;border-radius:20px;box-shadow:var(--shadow-lg);padding:24px;border-top:6px solid var(--brand)}
+.q-type-chip{display:inline-block;font-size:.72rem;font-weight:800;padding:4px 12px;border-radius:999px;color:#fff;text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px}
+.q-text{font-size:1.15rem;font-weight:700;margin-bottom:16px}
+.q-sub{font-size:.9rem;color:var(--muted);margin-bottom:14px}
+.opt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:13px 16px;border-radius:14px;border:2px solid #e5e9f5;background:#fff;font-size:.98rem;font-weight:600;margin-bottom:9px;transition:.13s}
+.opt:hover{border-color:var(--brand);background:#f8f9ff}
+.opt.selected{border-color:var(--brand);background:#eef0ff;box-shadow:0 0 0 3px rgba(91,61,245,.15)}
+.opt.correct{border-color:var(--green);background:#ecfdf5}
+.opt.wrong{border-color:var(--red);background:#fef2f2;animation:shake .3s}
+.opt .mark{margin-left:auto;font-weight:800}
+.chip-opt{display:inline-block;padding:9px 15px;border-radius:999px;border:2px solid #e5e9f5;background:#fff;font-weight:700;margin:4px;cursor:pointer;transition:.13s}
+.chip-opt:hover{border-color:var(--brand)}
+.chip-opt.used{opacity:.35;text-decoration:line-through;cursor:default}
+.chip-opt.correct{border-color:var(--green);background:#ecfdf5}
+.chip-opt.wrong{border-color:var(--red);background:#fef2f2}
+.fill-blank{display:inline-block;min-width:120px;border-bottom:3px solid var(--brand);padding:0 8px;text-align:center;font-weight:800;color:var(--brand)}
+.feedback-box{border-radius:14px;padding:12px 16px;margin-top:14px;font-size:.95rem;font-weight:600;display:none}
+.feedback-box.show{display:block;animation:pop .25s ease}
+.feedback-box.good{background:#ecfdf5;border:1px solid #86efac;color:#166534}
+.feedback-box.bad{background:#fef2f2;border:1px solid #fca5a5;color:#991b1b}
+
+/* ---------- Match ---------- */
+.match-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.match-col{display:flex;flex-direction:column;gap:8px}
+.match-item{border:2px solid #e5e9f5;border-radius:12px;padding:11px 13px;font-weight:600;cursor:pointer;transition:.13s;background:#fff;font-size:.92rem}
+.match-item:hover{border-color:var(--brand)}
+.match-item.sel{border-color:var(--brand);background:#eef0ff;box-shadow:0 0 0 3px rgba(91,61,245,.15)}
+.match-item.ok{border-color:var(--green);background:#ecfdf5;cursor:default}
+.match-item.bad{border-color:var(--red);background:#fef2f2}
+.match-item .letter{display:inline-block;width:24px;height:24px;line-height:24px;text-align:center;border-radius:7px;background:var(--brand);color:#fff;font-size:.75rem;font-weight:800;margin-right:8px}
+
+/* ---------- Label / diagram ---------- */
+.diagram-wrap{background:#0f172a;border-radius:16px;padding:14px;margin-bottom:14px;overflow-x:auto}
+.diagram-wrap svg{display:block;margin:0 auto;max-width:100%}
+.lbl-slot{display:inline-block;border-bottom:3px solid var(--brand);min-width:130px;text-align:center;font-weight:800;padding:2px 6px;cursor:pointer}
+.lbl-slot.filled{color:var(--brand)}
+.lbl-palette{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:10px 0}
+.lbl-chip{border:2px solid #e5e9f5;border-radius:999px;padding:8px 14px;font-weight:700;cursor:pointer;background:#fff;transition:.13s}
+.lbl-chip:hover{border-color:var(--brand)}
+.lbl-chip.sel{border-color:var(--brand);background:#eef0ff}
+.lbl-chip.used{opacity:.35;cursor:default}
+
+/* ---------- Circuit builder ---------- */
+.cb-wrap{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start}
+.cb-board{flex:1;min-width:300px;background:#0f172a;border-radius:16px;padding:12px;position:relative}
+.cb-board svg{display:block;width:100%;height:auto}
+.cb-slot{fill:rgba(255,255,255,.07);stroke:#64748b;stroke-dasharray:5 4;stroke-width:2;rx:10}
+.cb-slot.filled{stroke:var(--green);fill:rgba(34,197,94,.12);stroke-dasharray:none}
+.cb-palette{width:220px;background:#fff;border-radius:16px;box-shadow:var(--shadow);padding:12px}
+.cb-palette h4{font-size:.85rem;margin-bottom:8px;text-align:center}
+.cb-piece{border:2px solid #e5e9f5;border-radius:12px;padding:9px;margin-bottom:8px;cursor:grab;display:flex;align-items:center;gap:8px;font-weight:700;font-size:.85rem;background:#fff;transition:.13s}
+.cb-piece:hover{border-color:var(--brand)}
+.cb-piece.used{opacity:.4;cursor:default}
+.cb-piece .pi{font-size:1.3rem}
+.cb-status{margin-top:10px;font-weight:700;text-align:center;border-radius:12px;padding:9px}
+.cb-status.lit{background:#ecfdf5;color:#166534}
+.cb-status.not{background:#f1f3fb;color:var(--muted)}
+.lamp-glow{animation:glowPulse 1.2s infinite}
+.buzz{animation:shake .5s infinite}
+
+/* ---------- Jigsaw ---------- */
+.jig-tray{display:grid;gap:8px;justify-content:center;margin-bottom:14px}
+.jig-grid{display:grid;gap:2px;justify-content:center;background:#1e2440;padding:10px;border-radius:16px}
+.jig-cell{background:#fff;cursor:pointer;border-radius:3px;overflow:hidden;position:relative}
+.jig-cell.placed{cursor:default}
+.jig-piece{cursor:pointer;border-radius:6px;overflow:hidden;box-shadow:var(--shadow)}
+.jig-piece:hover{transform:scale(1.04)}
+.jig-piece.sel{outline:4px solid var(--amber);outline-offset:2px}
+
+/* ---------- Word search ---------- */
+.ws-grid{display:grid;gap:2px;justify-content:center;user-select:none}
+.ws-cell{width:34px;height:34px;display:flex;align-items:center;justify-content:center;border-radius:6px;background:#fff;border:1px solid #e5e9f5;font-weight:700;font-size:.85rem;cursor:pointer}
+.ws-cell:hover{border-color:var(--brand)}
+.ws-cell.mark{background:#fef3c7;border-color:var(--amber)}
+.ws-cell.found{background:#dcfce7;border-color:var(--green);color:#166534}
+.ws-found{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.ws-found span{background:#eef0f8;border-radius:999px;padding:4px 12px;font-size:.8rem;font-weight:700}
+.ws-found span.done{background:#dcfce7;color:#166534;text-decoration:line-through}
+
+/* ---------- Memory pairs ---------- */
+.mem-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;max-width:640px;margin:0 auto}
+.mem-card{aspect-ratio:4/3;perspective:800px;cursor:pointer}
+.mem-inner{position:relative;width:100%;height:100%;transition:transform .45s;transform-style:preserve-3d}
+.mem-card.flip .mem-inner{transform:rotateY(180deg)}
+.mem-face{position:absolute;inset:0;backface-visibility:hidden;border-radius:14px;display:flex;align-items:center;justify-content:center;text-align:center;padding:8px;font-size:.8rem;font-weight:700;box-shadow:var(--shadow)}
+.mem-back{background:linear-gradient(135deg,#4f2ef4,#d946ef);color:#fff;font-size:1.4rem}
+.mem-front{background:#fff;transform:rotateY(180deg);border:2px solid #e5e9f5}
+.mem-card.matched .mem-front{background:#dcfce7;border-color:var(--green)}
+
+/* ---------- Tests ---------- */
+.test-progress{height:12px;background:#e5e9f5;border-radius:999px;overflow:hidden;margin:12px 0}
+.test-progress > i{display:block;height:100%;background:linear-gradient(90deg,var(--green),var(--teal));border-radius:999px;transition:width .3s}
+.test-nav{display:flex;justify-content:space-between;align-items:center;margin-top:16px;flex-wrap:wrap;gap:10px}
+.result-banner{border-radius:20px;padding:26px;color:#fff;text-align:center;box-shadow:var(--shadow-lg);margin-bottom:16px}
+.result-banner .big{font-size:2.6rem;font-weight:800}
+.confetti{position:fixed;top:-10px;width:10px;height:14px;z-index:99;pointer-events:none;animation:confettiFall linear forwards}
+@keyframes confettiFall{0%{transform:translateY(0) rotate(0);opacity:1}100%{transform:translateY(110vh) rotate(720deg);opacity:.6}}
+
+/* ---------- History ---------- */
+.hist-row{display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;background:#f8f9ff;border:1px solid #eef0f8;margin-bottom:8px;flex-wrap:wrap}
+.hist-row .h-score{margin-left:auto;font-weight:800;font-size:1.05rem}
+.hist-row .h-date{color:var(--muted);font-size:.8rem}
+.score-good{color:var(--green)}.score-ok{color:var(--amber)}.score-bad{color:var(--red)}
+
+/* ---------- Upload ---------- */
+.upload-drop{border:3px dashed #c7cdf0;border-radius:18px;padding:34px;text-align:center;cursor:pointer;transition:.15s;background:#fafbff}
+.upload-drop:hover{border-color:var(--brand);background:#f6f7ff}
+.upload-drop .u-ico{font-size:2.6rem}
+.upload-drop p{color:var(--muted);margin-top:6px}
+.upload-drop input{display:none}
+.fmt-hint{font-family:Consolas,monospace;font-size:.8rem;background:#f1f3fb;border-radius:10px;padding:12px;white-space:pre-wrap;line-height:1.5}
+
+/* ---------- Guide ---------- */
+.guide-step{display:flex;gap:12px;align-items:flex-start;padding:13px;border-radius:14px;background:#fff;border:1px solid #eef0f8;margin-bottom:9px;box-shadow:var(--shadow)}
+.guide-step .g-n{width:32px;height:32px;flex:none;border-radius:50%;background:linear-gradient(135deg,var(--brand),var(--pink));color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800}
+.guide-step.done .g-n{background:linear-gradient(135deg,#16a34a,#22c55e)}
+.guide-step .g-txt{flex:1}
+.guide-step .g-txt b{display:block}
+.guide-step .g-txt span{color:var(--muted);font-size:.87rem}
+.guide-step.done .g-txt{text-decoration:line-through;color:var(--muted)}
+.check-row{display:flex;gap:10px;align-items:center;padding:9px;border-radius:11px;cursor:pointer}
+.check-row:hover{background:#f8f9ff}
+.check-row input{width:20px;height:20px;accent-color:var(--green)}
+
+/* ---------- Charts ---------- */
+.chart-bars{display:flex;align-items:flex-end;gap:10px;height:150px;padding:10px;background:#f8f9ff;border-radius:14px}
+.chart-bars .cb{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end}
+.chart-bars .cb i{display:block;width:100%;max-width:44px;border-radius:8px 8px 3px 3px;background:linear-gradient(180deg,var(--brand),var(--pink));min-height:3px;transition:height .5s}
+.chart-bars .cb small{font-size:.66rem;color:var(--muted);text-align:center}
+
+/* ---------- Mindmap ---------- */
+.mm-wrap{background:#fff;border-radius:18px;box-shadow:var(--shadow);padding:10px;overflow-x:auto}
+.mm-wrap svg{display:block;margin:0 auto}
+.mm-node{cursor:pointer}
+.mm-node rect{transition:.15s}
+.mm-node:hover rect{stroke-width:3}
+.mm-node text{pointer-events:none}
+
+/* ---------- Modal ---------- */
+.modal-back{position:fixed;inset:0;background:rgba(15,18,35,.55);z-index:90;display:flex;align-items:center;justify-content:center;padding:16px;animation:fadeUp .2s}
+.modal{background:#fff;border-radius:20px;box-shadow:var(--shadow-lg);max-width:560px;width:100%;max-height:88vh;overflow:auto;padding:22px;animation:pop .25s ease}
+
+/* ---------- Responsive & extras ---------- */
+.welcome-banner{background:linear-gradient(120deg,#0ea5e9,#22d3ee);color:#fff;border-radius:20px;padding:22px;box-shadow:var(--shadow-lg);margin-bottom:16px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.welcome-banner h2{font-size:1.3rem;font-weight:800}
+.welcome-banner p{opacity:.95;margin-top:3px;font-size:.95rem}
+.welcome-banner .wb-ico{font-size:2.6rem}
+.quick-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.pill-legend{display:flex;gap:8px;flex-wrap:wrap;font-size:.78rem;color:var(--muted)}
+.section-title{display:flex;align-items:center;gap:10px;font-size:1.15rem;font-weight:800;margin:20px 0 12px}
+.section-title .st-ico{font-size:1.5rem}
+.section-title::after{content:"";flex:1;height:2px;background:linear-gradient(90deg,#e5e9f5,transparent)}
+.two-col{display:grid;grid-template-columns:1.4fr 1fr;gap:16px}
+@media(max-width:820px){.two-col{grid-template-columns:1fr}}
+.empty-state{text-align:center;color:var(--muted);padding:30px 10px}
+.empty-state .e-ico{font-size:2.6rem;margin-bottom:8px}
+.emoji-big{font-size:1.9rem}
+.tabbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.tabbar button{padding:9px 16px;border-radius:999px;background:#fff;border:2px solid #e5e9f5;font-weight:700;font-size:.9rem;transition:.13s}
+.tabbar button:hover{border-color:var(--brand)}
+.tabbar button.active{background:var(--brand);border-color:var(--brand);color:#fff}
+.grid-4{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.counter{display:flex;gap:10px;align-items:center;background:#f8f9ff;border-radius:14px;padding:10px 14px;border:1px solid #eef0f8}
+.counter .c-ico{font-size:1.5rem}
+.counter .c-n{font-size:1.25rem;font-weight:800}
+.counter .c-l{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
+.badge-soft{display:inline-block;background:#eef0ff;color:var(--brand);font-size:.72rem;font-weight:800;padding:3px 10px;border-radius:999px}
+table.simple{width:100%;border-collapse:collapse;font-size:.9rem}
+table.simple th{text-align:left;color:var(--muted);font-size:.75rem;text-transform:uppercase;letter-spacing:.6px;padding:8px;border-bottom:2px solid #eef0f8}
+table.simple td{padding:9px 8px;border-bottom:1px solid #f0f2fa}
+.resume-card{background:linear-gradient(120deg,#fefce8,#fffbeb);border:2px solid #fde047;border-radius:18px;padding:18px;margin-bottom:16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.resume-card .r-ico{font-size:2.2rem}
+.resume-card b{display:block}
+.resume-card p{color:var(--muted);font-size:.88rem}
+.resume-card .btn{margin-left:auto}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-thumb{background:#c9cee8;border-radius:999px}
+.print-note{font-size:.78rem;color:var(--muted)}
+
+/* ---------- Login ---------- */
+.login-back{position:fixed;inset:0;z-index:200;background:linear-gradient(135deg,#4f2ef4,#7c3aed 45%,#d946ef);display:flex;align-items:center;justify-content:center;padding:18px;overflow:auto}
+.login-box{background:#fff;border-radius:24px;box-shadow:var(--shadow-lg);max-width:440px;width:100%;padding:30px;animation:pop .3s ease}
+.login-box .lg-ico{font-size:2.8rem;text-align:center}
+.login-box h2{text-align:center;margin:6px 0 2px}
+.login-box .lg-sub{text-align:center;color:var(--muted);font-size:.9rem;margin-bottom:18px}
+.fld{margin-bottom:12px}
+.fld label{display:block;font-weight:700;font-size:.83rem;margin-bottom:5px;color:var(--ink)}
+.fld input,.fld select{width:100%;padding:11px 13px;border:2px solid #e5e9f5;border-radius:12px;font-size:1rem;outline:none;transition:.13s}
+.fld input:focus,.fld select:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(91,61,245,.12)}
+.login-err{background:#fef2f2;border:1px solid #fca5a5;color:#991b1b;border-radius:12px;padding:9px 12px;font-size:.85rem;margin-bottom:10px;display:none}
+.profile-pick{border:2px solid #e5e9f5;border-radius:14px;padding:10px 14px;margin-bottom:8px;display:flex;align-items:center;gap:10px;cursor:pointer;transition:.13s;background:#fff;width:100%;text-align:left}
+.profile-pick:hover{border-color:var(--brand)}
+.profile-pick .pp-ico{font-size:1.4rem}
+.profile-pick b{display:block;font-size:.95rem}
+.profile-pick span{font-size:.78rem;color:var(--muted)}
+.profile-chip{margin-left:auto;display:flex;gap:8px;align-items:center}
+.profile-chip .p-name{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);padding:6px 12px;border-radius:999px;font-size:.82rem;font-weight:700}
+
+/* ---------- AI-Tutor ---------- */
+.tutor-fab{position:fixed;right:18px;bottom:18px;z-index:80;width:62px;height:62px;border-radius:50%;background:linear-gradient(135deg,#f59e0b,#f97316);color:#fff;font-size:1.8rem;box-shadow:var(--shadow-lg);display:flex;align-items:center;justify-content:center;transition:.15s;border:3px solid #fff}
+.tutor-fab:hover{transform:scale(1.08)}
+.tutor-panel{position:fixed;right:18px;bottom:92px;z-index:85;width:min(400px,calc(100vw - 36px));height:min(560px,calc(100vh - 120px));background:#fff;border-radius:20px;box-shadow:var(--shadow-lg);display:flex;flex-direction:column;overflow:hidden;animation:pop .22s ease;border:1px solid #f0e6c8}
+.tutor-head{background:linear-gradient(120deg,#f59e0b,#f97316);color:#fff;padding:13px 16px;display:flex;align-items:center;gap:10px}
+.tutor-head .t-ico{font-size:1.6rem}
+.tutor-head b{display:block}
+.tutor-head span{font-size:.75rem;opacity:.92}
+.tutor-head .close{margin-left:auto;background:rgba(255,255,255,.2);border-radius:50%;width:30px;height:30px;font-size:1rem;font-weight:800;color:#fff}
+.tutor-chat{flex:1;overflow-y:auto;padding:14px;background:#fdfaf3;display:flex;flex-direction:column;gap:10px}
+.t-msg{max-width:88%;padding:10px 13px;border-radius:14px;font-size:.9rem;line-height:1.45;white-space:pre-wrap;animation:fadeUp .2s}
+.t-msg.bot{background:#fff;border:1px solid #f0e6c8;border-top-left-radius:4px;align-self:flex-start;box-shadow:var(--shadow)}
+.t-msg.user{background:linear-gradient(120deg,#f59e0b,#fb923c);color:#fff;border-top-right-radius:4px;align-self:flex-end}
+.t-chips{display:flex;gap:7px;flex-wrap:wrap;padding:0 14px 8px}
+.t-chips button{font-size:.78rem;font-weight:700;padding:7px 12px;border-radius:999px;border:2px solid #fcd34d;background:#fffbeb;color:#92400e;transition:.13s}
+.t-chips button:hover{background:#fef3c7}
+.tutor-input{display:flex;gap:8px;padding:10px 12px;border-top:1px solid #f0e6c8;background:#fff}
+.tutor-input input{flex:1;padding:10px 13px;border:2px solid #e5e9f5;border-radius:12px;font-size:.92rem;outline:none}
+.tutor-input input:focus{border-color:var(--brand)}
+.tutor-input button{background:linear-gradient(120deg,#f59e0b,#f97316);color:#fff;border-radius:12px;padding:0 16px;font-weight:800}
+.t-typing{color:var(--muted);font-size:.82rem;padding-left:6px}
+.t-link{cursor:pointer;color:#b45309;text-decoration:underline;font-weight:700}
+
+/* ---------- Uitvoer/invoer ---------- */
+.dl-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+</style>
+</head>
+<body>
+
+<header class="appbar">
+  <div class="appbar-inner">
+    <div class="logo"><span class="badge">🎓</span> TutorLeer</div>
+    <div class="subject-chip">
+      <span>📚</span>
+      <select id="subjectSelect" onchange="switchSubject(this.value)"></select>
+    </div>
+    <div class="profile-chip">
+      <span class="p-name" id="profileChip">👤 …</span>
+      <button id="logoutBtn" onclick="logout()" style="background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:999px;padding:6px 11px;font-size:.8rem;font-weight:700">Wissel</button>
+    </div>
+  </div>
+  <nav class="nav" id="mainNav">
+    <button data-view="dashboard" class="active"><span class="ico">🏠</span>Tuis</button>
+    <button data-view="study"><span class="ico">📖</span>Studeer</button>
+    <button data-view="flashcards"><span class="ico">🃏</span>Flitskaarte</button>
+    <button data-view="practice"><span class="ico">🎯</span>Oefen</button>
+    <button data-view="puzzles"><span class="ico">🧩</span>Puzzles</button>
+    <button data-view="tests" class="badge-dot" id="testsNavBtn"><span class="ico">📝</span>Toetse<span class="count-pill hidden" id="resumePill">1</span></button>
+    <button data-view="progress"><span class="ico">📈</span>Vordering</button>
+    <button data-view="upload"><span class="ico">📤</span>Materiaal</button>
+  </nav>
+</header>
+
+<main>
+  <!-- ============ DASHBOARD ============ -->
+  <section class="view active" id="view-dashboard">
+    <div class="welcome-banner">
+      <span class="wb-ico">🌟</span>
+      <div style="flex:1;min-width:220px">
+        <h2 id="dashGreeting">Hallo, student!</h2>
+        <p id="dashSub">Leer, oefen en toets jouself tot jy 100% ken. Jou vordering word outomaties gestoor.</p>
+      </div>
+      <div class="quick-actions">
+        <button class="btn btn-amber" onclick="go('tests')">📝 Skryf toets</button>
+        <button class="btn btn-primary" onclick="go('study')">📖 Begin studeer</button>
+      </div>
+    </div>
+
+    <div id="resumeArea"></div>
+
+    <div class="hero">
+      <div class="h-text">
+        <h1 id="heroSubject">Natuurwetenskappe: Elektriese Stroombane</h1>
+        <p id="heroSub">Algehele kennisvlak oor al die konsepte in hierdie vak.</p>
+        <div class="h-stats" style="margin-top:14px">
+          <div class="stat-mini"><div class="n" id="dashTests">0</div><div class="l">Toetse</div></div>
+          <div class="stat-mini"><div class="n" id="dashCards">0</div><div class="l">Flitskaarte</div></div>
+          <div class="stat-mini"><div class="n" id="dashPuzzles">0</div><div class="l">Puzzles</div></div>
+          <div class="stat-mini"><div class="n" id="dashStreak">0</div><div class="l">Stroop</div></div>
+        </div>
+      </div>
+      <div class="ring-wrap">
+        <svg viewBox="0 0 120 120" width="150" height="150">
+          <circle class="ring-bg" cx="60" cy="60" r="52"></circle>
+          <circle class="ring-fg" id="masteryRing" cx="60" cy="60" r="52" stroke-dasharray="326.7" stroke-dashoffset="326.7"></circle>
+        </svg>
+        <div class="ring-label"><span class="p" id="masteryPct">0%</span><span class="t">Kennis</span></div>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div class="card">
+        <div class="section-title"><span class="st-ico">🧠</span> Kennis per konsep</div>
+        <div id="dashTopics"></div>
+      </div>
+      <div>
+        <div class="card mb">
+          <div class="section-title" style="margin-top:0"><span class="st-ico">🎯</span> Laaste toetsuitslae</div>
+          <div id="dashRecent"></div>
+        </div>
+        <div class="card">
+          <div class="section-title" style="margin-top:0"><span class="st-ico">🚀</span> Aanbeveel vir jou</div>
+          <div id="dashTips"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ STUDY ============ -->
+  <section class="view" id="view-study">
+    <div class="page-head">
+      <h1>📖 Studeer</h1>
+      <p>Lees die opsommings, verken die mindmap en volg die studiegids. Merk af wat jy klaar gelees het.</p>
+    </div>
+    <div class="tabbar" id="studyTabs">
+      <button class="active" data-tab="summary">📄 Opsommings</button>
+      <button data-tab="keywords">🔑 Sleutelwoorde</button>
+      <button data-tab="mindmap">🕸️ Mindmap</button>
+      <button data-tab="guide">🗺️ Studiegids</button>
+    </div>
+    <div id="studySummary"></div>
+    <div id="studyKeywords" class="hidden"></div>
+    <div id="studyMindmap" class="hidden"></div>
+    <div id="studyGuide" class="hidden"></div>
+  </section>
+
+  <!-- ============ FLASHCARDS ============ -->
+  <section class="view" id="view-flashcards">
+    <div class="page-head">
+      <h1>🃏 Flitskaarte</h1>
+      <p>Draai die kaart om vir die antwoord. Sê eerlik of jy dit ken — so leer jou brein die beste.</p>
+    </div>
+    <div id="fcStats" class="grid cols-4 mb"></div>
+    <div class="fc-stage">
+      <div class="fc-card" id="fcCard" onclick="fcFlip()">
+        <div class="fc-face fc-front">
+          <div class="q" id="fcQ">Vraag</div>
+          <div class="hint">👆 Tik om om te draai</div>
+        </div>
+        <div class="fc-face fc-back">
+          <div class="a" id="fcA">Antwoord</div>
+          <div class="hint" style="color:#8b93b5">👆 Tik om terug te draai</div>
+        </div>
+      </div>
+    </div>
+    <div class="fc-progress"><i id="fcBar"></i></div>
+    <div class="fc-meta">
+      <span id="fcCount" style="font-weight:700">0 / 0</span>
+      <span id="fcBox" class="badge-soft">Boks 1</span>
+    </div>
+    <div class="fc-actions">
+      <button class="btn btn-outline" onclick="fcShuffle()">🔀 Skommel</button>
+      <button class="btn btn-gray" onclick="fcPrev()">◀ Vorige</button>
+      <button class="btn btn-green" onclick="fcRate(true)">✅ Ek ken dit</button>
+      <button class="btn btn-orange" onclick="fcRate(false)">🔄 Leer nog</button>
+      <button class="btn btn-gray" onclick="fcNext()">Volgende ▶</button>
+    </div>
+    <div class="card mt" id="fcCompleteBox" style="display:none">
+      <h3 style="text-align:center">🎉 Klaar vir vandag!</h3>
+      <p style="text-align:center;color:var(--muted)" id="fcCompleteMsg"></p>
+      <div style="text-align:center;margin-top:10px">
+        <button class="btn btn-primary" onclick="fcRestart()">🔁 Begin weer</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PRACTICE ============ -->
+  <section class="view" id="view-practice">
+    <div class="page-head">
+      <h1>🎯 Oefen interaktief</h1>
+      <p>Kies 'n leermetode. Jy kry dadelik terugvoer en jou kennisvlak word opgedateer.</p>
+    </div>
+    <div id="practiceMenu" class="grid cols-3"></div>
+    <div id="practiceRun" class="hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px" class="mb">
+        <button class="btn btn-gray btn-sm" onclick="exitPractice()">← Terug na kieslys</button>
+        <span id="prMeta" style="font-weight:700"></span>
+      </div>
+      <div class="test-progress"><i id="prBar"></i></div>
+      <div id="prBox"></div>
+    </div>
+  </section>
+
+  <!-- ============ PUZZLES ============ -->
+  <section class="view" id="view-puzzles">
+    <div class="page-head">
+      <h1>🧩 Puzzles en speletjies</h1>
+      <p>Bou, benoem, soek en pas — leer terwyl jy speel.</p>
+    </div>
+    <div id="puzzleMenu" class="grid cols-3"></div>
+    <div id="puzzleRun" class="hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px" class="mb">
+        <button class="btn btn-gray btn-sm" onclick="exitPuzzle()">← Terug na kieslys</button>
+        <span id="pzMeta" style="font-weight:700"></span>
+      </div>
+      <div id="pzBox"></div>
+    </div>
+  </section>
+
+  <!-- ============ TESTS ============ -->
+  <section class="view" id="view-tests">
+    <div class="page-head">
+      <h1>📝 Toetse</h1>
+      <p>Skryf 'n volle toets met gemengde vraagsoorte. As jy per ongeluk uitgaan, gaan jy voort waar jy opgehou het.</p>
+    </div>
+    <div id="resumeAreaTests"></div>
+    <div id="testSetup"></div>
+    <div id="testRun" class="hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px" class="mb">
+        <div>
+          <span id="testTitle" style="font-weight:800;font-size:1.1rem"></span>
+          <span id="testQMeta" class="badge-soft" style="margin-left:8px"></span>
+        </div>
+        <button class="btn btn-gray btn-sm" onclick="exitTest()">⏸ Pouseer en stoor</button>
+      </div>
+      <div class="test-progress"><i id="testBar"></i></div>
+      <div id="testBox"></div>
+    </div>
+    <div id="testResult" class="hidden"></div>
+  </section>
+
+  <!-- ============ PROGRESS ============ -->
+  <section class="view" id="view-progress">
+    <div class="page-head">
+      <h1>📈 Vordering</h1>
+      <p>Jou hele leerreis op een plek — toetse, konsepte, flitskaarte en studeeraktiviteite.</p>
+    </div>
+    <div class="two-col">
+      <div class="card">
+        <div class="section-title" style="margin-top:0"><span class="st-ico">🧠</span> Kennisvlakke per konsep</div>
+        <div id="progTopics"></div>
+      </div>
+      <div class="card">
+        <div class="section-title" style="margin-top:0"><span class="st-ico">📊</span> Toetsprestasie oor tyd</div>
+        <div class="chart-bars" id="progChart"></div>
+        <p class="print-note mt">% per toets (laaste 10)</p>
+      </div>
+    </div>
+    <div class="card mt">
+      <div class="section-title" style="margin-top:0"><span class="st-ico">📋</span> Toetsgeskiedenis</div>
+      <div id="progHistory"></div>
+    </div>
+    <div class="grid cols-3 mt">
+      <div class="card">
+        <div class="section-title" style="margin-top:0"><span class="st-ico">🃏</span> Flitskaarte</div>
+        <div id="progFlash"></div>
+      </div>
+      <div class="card">
+        <div class="section-title" style="margin-top:0"><span class="st-ico">📖</span> Studeer</div>
+        <div id="progStudy"></div>
+      </div>
+      <div class="card">
+        <div class="section-title" style="margin-top:0"><span class="st-ico">🧩</span> Puzzles &amp; Oefeninge</div>
+        <div id="progPlay"></div>
+      </div>
+    </div>
+    <div class="card mt">
+      <div class="section-title" style="margin-top:0"><span class="st-ico">🎖️</span> Prestasies</div>
+      <div id="progBadges" class="grid cols-3"></div>
+    </div>
+    <div class="card mt">
+      <div class="section-title" style="margin-top:0"><span class="st-ico">💾</span> Rugsteun en skuif jou vordering</div>
+      <p style="color:var(--muted);font-size:.9rem">Laai jou vordering af as 'n lêer en laai dit op 'n ander toestel in — so hou jou punte by jou as jy van toestel verander.</p>
+      <div class="dl-row">
+        <button class="btn btn-blue" onclick="exportProfile()">⬇️ Laai my vordering af</button>
+        <button class="btn btn-teal" onclick="document.getElementById('importFile').click()">⬆️ Laai vordering in</button>
+        <input type="file" id="importFile" accept=".json" style="display:none" onchange="importProfile(this.files[0])">
+        <button class="btn btn-gray" onclick="exportAllProfiles()">💼 Rugsteun alle leerders</button>
+      </div>
+    </div>
+    <div class="card mt">
+      <button class="btn btn-gray btn-sm" onclick="resetAll()">🗑️ Stel my vordering terug</button>
+      <span class="print-note" style="margin-left:10px">Waarskuwing: dit vee net JOU vordering uit (nie ander leerders s'n nie).</span>
+    </div>
+  </section>
+
+  <!-- ============ UPLOAD ============ -->
+  <section class="view" id="view-upload">
+    <div class="page-head">
+      <h1>📤 Materiaal op te laai</h1>
+      <p>Voeg enige vak se studiemateriaal by. Plak teks of laai 'n .txt / .md-lêer op — die platform maak outomaties opsommings, flitskaarte en oefeninge.</p>
+    </div>
+    <div class="two-col">
+      <div class="card">
+        <div class="section-title" style="margin-top:0"><span class="st-ico">📄</span> Nuwe vak se materiaal</div>
+        <div style="margin-bottom:10px">
+          <input type="text" id="upName" placeholder="Vaknaam (bv. Geskiedenis: Die VOC)" style="width:100%;padding:12px;border:2px solid #e5e9f5;border-radius:12px">
+        </div>
+        <textarea id="upText" rows="10" placeholder="Plak jou studiemateriaal hier... (kopies van notas, opsommings, vrae en antwoorde)" style="width:100%;padding:12px;border:2px solid #e5e9f5;border-radius:12px;resize:vertical"></textarea>
+        <div class="upload-drop mt" id="upDrop">
+          <span class="u-ico">📁</span>
+          <p><b>Klik om 'n .txt- of .md-lêer te kies</b><br>of sleep dit hierheen</p>
+          <input type="file" id="upFile" accept=".txt,.md,.markdown">
+        </div>
+        <button class="btn btn-primary btn-block mt" onclick="createSubject()">➕ Skep vak uit materiaal</button>
+        <div class="mt">
+          <div class="section-title" style="margin-top:6px"><span class="st-ico">💡</span> Wenk — formaat</div>
+          <div class="fmt-hint"># Opsommings
+## Opsomming: Naam van onderwerp
+- punt een
+- punt twee
+
+# Vrae en antwoorde (opsioneel)
+V: Wat is 'n sel?
+A: 'n Bron van elektriese energie.</div>
+        </div>
+      </div>
+      <div>
+        <div class="card mb">
+          <div class="section-title" style="margin-top:0"><span class="st-ico">🗂️</span> My vakke</div>
+          <div id="subjectList"></div>
+        </div>
+        <div class="card">
+          <div class="section-title" style="margin-top:0"><span class="st-ico">🔁</span> Skakel vak</div>
+          <p style="color:var(--muted);font-size:.9rem">Kies die aktiewe vak hieronder of bo in die kieslys. Elke vak het sy eie vordering.</p>
+          <div id="subjectSwitchList" class="mt"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="modalRoot"></div>
+
+<!-- ============ LOGIN ============ -->
+<div class="login-back hidden" id="loginBack">
+  <div class="login-box">
+    <div class="lg-ico">🎓</div>
+    <h2>TutorLeer</h2>
+    <p class="lg-sub">Teken in sodat jou vordering gestoor word</p>
+    <div class="login-err" id="loginErr"></div>
+    <div id="loginForm">
+      <div class="fld"><label>Naam</label><input type="text" id="lgNaam" placeholder="bv. Thandi" maxlength="30"></div>
+      <div class="fld"><label>Van</label><input type="text" id="lgVan" placeholder="bv. Nkosi" maxlength="30"></div>
+      <div class="fld"><label>Graad</label>
+        <select id="lgGraad">
+          <option value="4">Graad 4</option><option value="5">Graad 5</option><option value="6">Graad 6</option>
+          <option value="7" selected>Graad 7</option><option value="8">Graad 8</option><option value="9">Graad 9</option>
+          <option value="10">Graad 10</option><option value="11">Graad 11</option><option value="12">Graad 12</option>
+        </select>
+      </div>
+      <div class="fld"><label>Datum (vandag)</label><input type="date" id="lgDatum"></div>
+      <button class="btn btn-primary btn-lg btn-block" onclick="doLogin()">🚀 Teken in en begin leer</button>
+    </div>
+    <div id="loginPick" class="hidden" style="margin-top:4px">
+      <p style="font-weight:700;margin-bottom:8px">Is jy al 'n leerder hier? Kies jou naam:</p>
+      <div id="loginPickList"></div>
+      <button class="btn btn-gray btn-sm btn-block" onclick="showLoginForm()" style="margin-top:6px">➕ Nuwe leerder</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ AI-TUTOR ============ -->
+<button class="tutor-fab" id="tutorFab" onclick="tutorToggle()" title="AI-Tutor">🤖</button>
+<div class="tutor-panel hidden" id="tutorPanel">
+  <div class="tutor-head">
+    <span class="t-ico">🤖</span>
+    <div><b>AI-Tutor</b><span id="tutorSub">Vra my enigiets oor die vak</span></div>
+    <button class="close" onclick="tutorToggle()">✕</button>
+  </div>
+  <div class="tutor-chat" id="tutorChat"></div>
+  <div class="t-chips" id="tutorChips"></div>
+  <div class="tutor-input">
+    <input type="text" id="tutorInput" placeholder="Stel 'n vraag…" onkeydown="if(event.key==='Enter')tutorAsk()">
+    <button onclick="tutorAsk()">Stuur</button>
+  </div>
+</div>
+
+<script>
+/* ================= KONSEPTE ================= */
+const CONCEPTS = {
+  stroombaan:   {name:'Stroombaan',   ico:'🔌', color:'#3b82f6'},
+  komponente:   {name:'Komponente',   ico:'🔋', color:'#8b5cf6'},
+  energie:      {name:'Energie',      ico:'⚡', color:'#f59e0b'},
+  geleiers:     {name:'Geleiers',     ico:'🥇', color:'#22c55e'},
+  isoleerders:  {name:'Isoleerders',  ico:'🧤', color:'#14b8a6'},
+  veiligheid:   {name:'Veiligheid',   ico:'🛡️', color:'#ef4444'},
+  simbole:      {name:'Simbole',      ico:'✏️', color:'#ec4899'},
+  sleutelwoorde:{name:'Sleutelwoorde',ico:'🔑', color:'#f97316'},
+};
+
+/* ================= VAK: ELEKTRIESE STROOMBANE ================= */
+const SUBJECT_NW = {
+  id:'nw_stroombane',
+  name:'Natuurwetenskappe: Elektriese Stroombane',
+  emoji:'⚡',
+  color:'#5b3df5',
+  sections:[
+    {
+      id:'stroombaan', title:"Wat is 'n elektriese stroombaan?", ico:'🔌', concept:'stroombaan',
+      points:[
+        "'n Elektriese stroombaan vervoer elektriese energie van een plek na 'n ander.",
+        "'n Stroombaan vervoer elektriese energie van 'n energiebron (soos 'n sel) na waar dit benodig word, en weer terug na die bron.",
+        "Dit moet 'n <b>geslote lus</b> vorm sodat elektrisiteit kan vloei. As die lus onderbreek is, vloei geen stroom nie.",
+        "Stroombane kan uit drade of metaalpaaie op stroombaanpanele (gedrukte stroombane) bestaan — dit word in baie moderne toestelle gebruik.",
+        "Groot stroombane, soos kraglyne, vervoer elektrisiteit oor lang afstande na huise en besighede."
+      ],
+      notes:[
+        {type:'note', text:"✅ Geslote stroombaan = stroom vloei. ❌ Oop stroombaan = geen stroom vloei nie."}
+      ]
+    },
+    {
+      id:'komponente', title:"Komponente van 'n eenvoudige stroombaan", ico:'🔋', concept:'komponente',
+      points:[
+        "'n Elektriese stroombaan bestaan uit verskillende komponente (dele). Elke komponent het 'n spesifieke taak.",
+        "<b>Sel</b>: bron van elektriese energie; het 'n positiewe (+) en negatiewe (-) kant.",
+        "<b>Battery</b>: twee of meer selle wat saam gekoppel is.",
+        "<b>Drade</b>: dra die elektriese stroom; gewoonlik van koper gemaak en bedek met plastiek (isolering).",
+        "<b>Gloeilamp</b>: verander elektriese energie na ligenergie.",
+        "<b>Gonser</b>: verander elektriese energie na klankenergie.",
+        "<b>Motor</b>: verander elektriese energie na bewegingsenergie.",
+        "<b>Skakelaar</b>: maak die stroombaan oop of toe; laat die stroom begin of stop."
+      ],
+      notes:[
+        {type:'tip', text:"💡 Energiebron: elke stroombaan benodig 'n bron van elektriese energie. Selle en batterye is die algemeenste energiebronne."},
+        {type:'tip', text:"🔋 Toestelle wat batterye gebruik: motor, selfoon, flits, afstandsbeheer, koordlose elektriese boor."}
+      ]
+    },
+    {
+      id:'energie', title:"Energie-omskakeling deur toestelle", ico:'⚡', concept:'energie',
+      points:[
+        "Toestelle is mensgemaakte voorwerpe wat vir 'n spesifieke doel ontwerp is.",
+        "Hulle gebruik elektriese energie en skakel dit om na ander vorme: ligenergie, klankenergie en bewegingsenergie.",
+        "<b>Gloeilamp</b>: elektriese energie → <b>ligenergie</b>. Die lig wat 'n gloeilamp uitstraal, word uitsetenergie genoem.",
+        "<b>Gonser</b>: elektriese energie → <b>klankenergie</b>. Gonsers word gebruik in deurklokkies, alarms en waarskuwingstelsels.",
+        "<b>Motor</b>: elektriese energie → <b>bewegingsenergie</b>. Wanneer stroom deur die motor vloei, draai die motor se as.",
+        "Motors word gebruik in waaiers, wasmasjiene en elektriese bore; hulle kom van klein motors in horlosies tot groot motors wat skepe aandryf."
+      ],
+      notes:[
+        {type:'note', text:"💡 Gloeilamp → ligenergie • 🔔 Gonser → klankenergie • ⚙️ Motor → bewegingsenergie"}
+      ]
+    },
+    {
+      id:'geleiers', title:"Elektriese geleiers", ico:'🥇', concept:'geleiers',
+      points:[
+        "Geleiers laat elektrisiteit deurvloei.",
+        "Materiale waardeur elektrisiteit kan vloei, word elektriese geleiers genoem.",
+        "Die beweging van elektriese ladings deur 'n geleier word elektriese stroom genoem.",
+        "Die meeste metale gelei elektrisiteit goed. Silwer en koper is van die beste geleiers.",
+        "Water, veral soutwater, gelei ook elektrisiteit.",
+        "Voorbeelde: koper, silwer, goud, yster, soutwater."
+      ],
+      notes:[
+        {type:'tip', text:"🛠️ Gebruik van geleiers: koperdrade in elektriese stelsels, elektriese koorde, kraglyne, elektrisiteitsbokse, muurproppe, stroombaanborde in rekenaars."}
+      ]
+    },
+    {
+      id:'isoleerders', title:"Elektriese isoleerders", ico:'🧤', concept:'isoleerders',
+      points:[
+        "Isoleerders laat nie elektrisiteit deur nie.",
+        "Voorbeelde: plastiek, rubber, glas, keramiek en die meeste nie-metaal materiale.",
+        "Isoleerders keer dat elektrisiteit vloei waar dit nie nodig is nie, en beskerm mense teen elektriese skokke.",
+        "Drade is bedek met plastiek-isolering — die isolering hou die elektrisiteit binne die draad en voorkom dat dit ontsnap en mense beseer of brande veroorsaak.",
+        "Daar mag geen kaal drade of sigbare stroombane wees nie.",
+        "As 'n koord se isolering beskadig is, moet dit vervang of herstel word voordat dit weer gebruik word.",
+        "Slegs 'n gekwalifiseerde elektrisiën mag beskadigde toerusting herstel.",
+        "Elektrisiëns gebruik gereedskap soos skroewedraaiers met plastiek- of rubber handvatsels — die isolering beskerm hulle teen elektriese skokke."
+      ]
+    },
+    {
+      id:'veiligheid', title:"Veiligheid en elektrisiteit", ico:'🛡️', concept:'veiligheid',
+      points:[
+        "Die menslike liggaam bestaan grootliks uit water en kan elektrisiteit gelei.",
+        "'n Elektriese skok kan ernstige beserings veroorsaak en selfs dodelik wees.",
+        "Moenie aan kaal drade raak nie.",
+        "Moenie elektriese toestelle naby water gebruik nie (bv. in die badkamer).",
+        "Gebruik nooit 'n beskadigde koord nie; skakel die krag af (muurprop) voordat jy 'n toestel gebruik of herstel.",
+        "Noodgeval: moenie aan iemand raak wat aan 'n lewendige elektriese draad vashou nie — gebruik 'n nie-geleier (soos 'n droë houtbesem of plastiekvoorwerp) om die persoon weg te stoot.",
+        "Moenie water gebruik om 'n elektriese brand te blus nie — gebruik sand of 'n chemiese brandblusser."
+      ],
+      notes:[
+        {type:'warn', text:"⚠️ Moenie aan iemand raak wat aan 'n lewendige draad vashou nie — jy kan self 'n skok kry!"}
+      ]
+    },
+    {
+      id:'simbole', title:"Stroombaandiagramme en simbole", ico:'✏️', concept:'simbole',
+      points:[
+        "Stroombaandiagramme gebruik simbole om die verskillende komponente van 'n elektriese stroombaan voor te stel.",
+        "Elke komponent het sy eie simbool.",
+        "So kan almal mekaar se stroombaandiagramme verstaan en die stroombane vir die diagramme bou.",
+        "Belangrike simbole: 💡 gloeilamp, ⏻ skakelaar, 🔋 sel, 🔋🔋 battery (dubbel sel)."
+      ],
+      table:{
+        caption:"Stroombaansimbole wat jy moet ken",
+        headers:["Simbool","Komponent"],
+        rows:[
+          ["—|— (een lang en een kort streep)","Sel"],
+          ["—|—|— (twee stelle strepe)","Battery (twee selle)"],
+          ["O met ✕ binne (sirkel met kruis)","Gloeilamp"],
+          ["—●— (onderbreking in lyn)","Skakelaar"]
+        ]
+      }
+    }
+  ],
+  keywords:[
+    {term:"Elektriese stroombaan", def:"Stelsel vir die oordrag van elektriese energie van een plek na 'n ander."},
+    {term:"Sel", def:"'n Bron van elektriese energie wat energie stoor en dan in 'n stroombaan voorsien."},
+    {term:"Battery", def:"Twee of meer selle wat gekoppel is om elektriese energie te voorsien."},
+    {term:"Komponente", def:"Dele van 'n elektriese stroombaan; elke komponent het 'n spesifieke taak."},
+    {term:"Geleier", def:"'n Materiaal waardeur elektriese stroom kan vloei (bv. koper, silwer)."},
+    {term:"Isoleerder", def:"'n Materiaal waardeur elektrisiteit nie kan vloei nie (bv. plastiek, rubber)."},
+    {term:"Gonser", def:"'n Elektriese toestel wat elektriese energie na klankenergie omskakel."},
+    {term:"Elektriese stroom", def:"Die beweging van elektriese ladings deur 'n geleier."},
+    {term:"Stroombaandiagram", def:"Diagram van 'n elektriese stroombaan met standaard simbole vir elektriese komponente."},
+    {term:"Oordrag", def:"Die proses waardeur energie van een deel van 'n stelsel na 'n ander beweeg."},
+    {term:"Energiebron", def:"Die deel wat die elektriese energie verskaf sodat die stroombaan kan werk (bv. 'n sel of battery)."},
+    {term:"Uitsetenergie", def:"Die energie wat 'n toestel uitsit of lewer, soos die lig wat 'n gloeilamp uitstraal."},
+    {term:"Geslote lus", def:"'n Ononderbroke pad in 'n stroombaan sodat elektrisiteit kan vloei."},
+    {term:"Isolasie", def:"Nie-geleidende bedekking (soos plastiek of rubber) wat elektrisiteit binne 'n draad hou."},
+    {term:"Elektriese skok", def:"Skok wat kry wanneer elektrisiteit deur die liggaam vloei — kan ernstig of dodelik wees."},
+    {term:"Kraglyn", def:"Groot stroombaan wat elektrisiteit oor lang afstande na huise en besighede vervoer."}
+  ]
+};
+
+/* ================= FLITSKAARTE ================= */
+SUBJECT_NW.flashcards = [
+  {q:"Wat is 'n elektriese stroombaan?", a:"'n Geslote pad waardeur elektriese energie vloei.", concept:'stroombaan'},
+  {q:"Wat is 'n sel?", a:"'n Bron van elektriese energie.", concept:'komponente'},
+  {q:"Wat is 'n battery?", a:"Twee of meer selle wat saam gekoppel is.", concept:'komponente'},
+  {q:"Hoekom gebruik ons drade?", a:"Om die elektriese stroom te vervoer.", concept:'komponente'},
+  {q:"Waarvan word drade gewoonlik gemaak?", a:"Koper.", concept:'geleiers'},
+  {q:"Wat doen plastiek om 'n draad?", a:"Dit is isolering en beskerm teen elektriese skokke.", concept:'isoleerders'},
+  {q:"Wat doen 'n gloeilamp?", a:"Verander elektriese energie na ligenergie.", concept:'energie'},
+  {q:"Wat doen 'n gonser?", a:"Verander elektriese energie na klankenergie.", concept:'energie'},
+  {q:"Wat doen 'n elektriese motor?", a:"Verander elektriese energie na bewegingsenergie.", concept:'energie'},
+  {q:"Wat doen 'n skakelaar?", a:"Dit maak die stroombaan oop of toe.", concept:'komponente'},
+  {q:"Wat is 'n geleier?", a:"'n Materiaal wat elektrisiteit laat deurvloei.", concept:'geleiers'},
+  {q:"Noem vier geleiers.", a:"Koper, silwer, goud en yster.", concept:'geleiers'},
+  {q:"Wat is 'n isoleerder?", a:"'n Materiaal wat nie elektrisiteit deurlaat nie.", concept:'isoleerders'},
+  {q:"Noem vier isoleerders.", a:"Plastiek, rubber, glas en keramiek.", concept:'isoleerders'},
+  {q:"Wanneer vloei elektrisiteit?", a:"Wanneer die stroombaan 'n geslote lus vorm.", concept:'stroombaan'},
+  {q:"Wat gebeur as die stroombaan onderbreek is?", a:"Die stroom vloei nie.", concept:'stroombaan'},
+  {q:"Noem drie veiligheidsreëls.", a:"Moenie aan kaal drade raak nie • Moenie toestelle naby water gebruik nie • Moenie beskadigde koorde gebruik nie.", concept:'veiligheid'},
+  {q:"Watter energie verander 'n gloeilamp?", a:"Elektriese energie na ligenergie.", concept:'energie'},
+  {q:"Watter energie verander 'n motor?", a:"Elektriese energie na bewegingsenergie.", concept:'energie'},
+  {q:"Watter energie verander 'n gonser?", a:"Elektriese energie na klankenergie.", concept:'energie'},
+  {q:"Wat is 'n energiebron?", a:"Die deel wat elektriese energie verskaf sodat die stroombaan kan werk.", concept:'komponente'},
+  {q:"Noem twee algemene energiebronne.", a:"Selle en batterye.", concept:'komponente'},
+  {q:"Wat is elektriese stroom?", a:"Die beweging van elektriese ladings deur 'n geleier.", concept:'geleiers'},
+  {q:"Water (veral watter water) gelei elektrisiteit?", a:"Soutwater.", concept:'geleiers'},
+  {q:"Noem twee van die beste geleiers.", a:"Silwer en koper.", concept:'geleiers'},
+  {q:"Waarom is dit gevaarlik om aan ongeïsoleerde drade te raak?", a:"Die menslike liggaam gelei elektrisiteit en jy kan 'n elektriese skok kry.", concept:'veiligheid'},
+  {q:"Wat moet jy doen as iemand aan 'n lewendige draad vashou?", a:"Moenie aan hulle raak nie; gebruik 'n nie-geleier (soos 'n droë houtbesem) om hulle weg te stoot.", concept:'veiligheid'},
+  {q:"Hoe blus jy 'n elektriese brand?", a:"Met sand of 'n chemiese brandblusser — nooit met water nie.", concept:'veiligheid'},
+  {q:"Wat is stroombaandiagramme?", a:"Diagramme wat simbole gebruik om die komponente van 'n stroombaan voor te stel.", concept:'simbole'},
+  {q:"Wat is 'n stroombaanpaneel (gedrukte stroombaan)?", a:"Drade of metaalpaaie op 'n paneel — gebruik in baie moderne toestelle.", concept:'stroombaan'},
+  {q:"Wat vervoer kraglyne?", a:"Elektrisiteit oor lang afstande na huise en besighede.", concept:'stroombaan'},
+  {q:"Wie mag beskadigde elektriese toerusting herstel?", a:"Slegs 'n gekwalifiseerde elektrisiën.", concept:'veiligheid'},
+  {q:"Hoekom het elektrisiëns se gereedskap plastiek- of rubber handvatsels?", a:"Die isolering beskerm hulle teen elektriese skokke.", concept:'isoleerders'},
+  {q:"Wat word die lig wat 'n gloeilamp uitstraal genoem?", a:"Uitsetenergie.", concept:'energie'},
+  {q:"Waarvoor word gonsers gebruik?", a:"In deurklokkies, alarms en ander waarskuwingstelsels.", concept:'energie'},
+  {q:"Wat gebeur wanneer stroom deur 'n motor vloei?", a:"Die motor se as draai.", concept:'energie'},
+  {q:"Noem toestelle wat motors gebruik.", a:"Waaiers, wasmasjiene en elektriese bore.", concept:'energie'},
+  {q:"Wat is komponente?", a:"Die verskillende dele waaruit 'n stroombaan bestaan.", concept:'komponente'},
+  {q:"Wat is oordrag (van energie)?", a:"Die proses waardeur energie van een deel van 'n stelsel na 'n ander beweeg.", concept:'sleutelwoorde'},
+  {q:"Wat is uitsetenergie?", a:"Die energie wat 'n toestel uitsit of lewer.", concept:'energie'}
+];
+
+/* ================= STUDIEGIDS ================= */
+SUBJECT_NW.guide = [
+  {t:"Lees die opsommings", d:"Gaan deur al 7 opsommings onder 'Studeer'. Merk elkeen as klaar gelees.", act:'study'},
+  {t:"Leer die sleutelwoorde", d:"Die 16 sleutelwoorde is jou woordeskat vir die toets.", act:'keywords'},
+  {t:"Flitskaarte — boks 1", d:"Gaan deur al die flitskaarte; plaas die wat jy ken in boks 2.", act:'flashcards'},
+  {t:"Oefen met vasvrae", d:"Doen minstens 2 oefenmetodes (Vasvra, Waar/Vals, Vul in).", act:'practice'},
+  {t:"Bou en benoem", d:"Bou 'n stroombaan en benoem die diagram — dit kom gereeld in toetse voor.", act:'puzzles'},
+  {t:"Speel die puzzles", d:"Legkaart, woordsoek en geheue-speletjie help jou brein om te onthou.", act:'puzzles'},
+  {t:"Skryf 'n mini-toets (30)", d:"Toets jouself met 30 vrae. Mik vir 80% of meer.", act:'tests'},
+  {t:"Skryf die volle toets (50/100)", d:"As jy 80%+ in die mini-toets kry, skryf die volle toets.", act:'tests'}
+];
+
+/* ================= MINDMAP ================= */
+SUBJECT_NW.mindmap = {
+  center:"Elektriese Stroombaan",
+  branches:[
+    {label:"🔌 Stroombaan", target:'stroombaan', children:["Geslote lus","Kraglyne","Stroombaanpanele"]},
+    {label:"🔋 Komponente", target:'komponente', children:["Sel & battery","Drade","Gloeilamp","Gonser","Motor","Skakelaar"]},
+    {label:"⚡ Energie", target:'energie', children:["Ligenergie","Klankenergie","Bewegingsenergie"]},
+    {label:"🥇 Geleiers", target:'geleiers', children:["Koper","Silwer","Goud","Yster","Soutwater"]},
+    {label:"🧤 Isoleerders", target:'isoleerders', children:["Plastiek","Rubber","Glas","Keramiek"]},
+    {label:"🛡️ Veiligheid", target:'veiligheid', children:["Geen kaal drade","Geen water naby toestelle","Sand / chemiese blusser","Elektrisiën"]},
+    {label:"✏️ Simbole", target:'simbole', children:["Sel","Battery","Gloeilamp","Skakelaar"]}
+  ]
+};
+/* ================= VRAAGBANK =================
+   Elke template is 'n funksie wat 'n NUWE, ewekansige vraag bou.
+   So verskil toetse elke keer: vrae, opsies en antwoorde word geskommel. */
+
+function rnd(a){return a[Math.floor(Math.random()*a.length)]}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function pick(a,n){return shuffle(a).slice(0,n)}
+function mcOpts(correct, wrongs){const o=shuffle([correct,...wrongs]);return{options:o,answer:o.indexOf(correct)}}
+function tfQ(q,ans,explain){return{type:'tf',q,answer:ans,explain}}
+
+function makeQ(t){
+  if(t.make){const q=t.make();q.type=q.type||t.type;q.concept=q.concept||t.concept;return q}
+  const q=JSON.parse(JSON.stringify(t));
+  if(q.options&&typeof q.answer==='number'&&q.options.length>1){
+    const ans=q.options[q.answer];const opts=shuffle(q.options);
+    q.options=opts;q.answer=opts.indexOf(ans);
+  }
+  return q;
+}
+const Q = []; // templates: {type, concept, make}
+
+
+/* ---------- Komponente: funksies ---------- */
+const COMP_FN = [
+  {c:"Gloeilamp", fn:"verander elektriese energie na ligenergie", ico:"💡"},
+  {c:"Gonser", fn:"verander elektriese energie na klankenergie", ico:"🔔"},
+  {c:"Motor", fn:"verander elektriese energie na bewegingsenergie", ico:"⚙️"},
+  {c:"Skakelaar", fn:"maak die stroombaan oop of toe", ico:"⏻"},
+  {c:"Sel", fn:"is die bron van elektriese energie", ico:"🔋"},
+  {c:"Battery", fn:"is twee of meer selle wat saam gekoppel is", ico:"🔋"},
+  {c:"Drade", fn:"dra die elektriese stroom van die bron na die ander dele", ico:"〰️"}
+];
+function wrongFns(c){return COMP_FN.filter(x=>x.c!==c).map(x=>x.fn)}
+
+Q.push({type:'mc',concept:'komponente',make(){
+  const c=rnd(COMP_FN);
+  const {options,answer}=mcOpts(c.fn, pick(wrongFns(c.c),3));
+  return {q:`Wat is die taak van die ${c.c.toLowerCase()}?`,options,answer,explain:`Die ${c.c.toLowerCase()} ${c.fn}. ${c.ico}`};
+}});
+
+Q.push({type:'mc',concept:'energie',make(){
+  const c=rnd(COMP_FN.filter(x=>["Gloeilamp","Gonser","Motor"].includes(x.c)));
+  const {options,answer}=mcOpts(c.fn, pick(wrongFns(c.c),3));
+  return {q:`Watter toestel ${c.fn.replace("verander elektriese energie na ","... ")}?`,options,answer,explain:`${c.c} ${c.fn}. ${c.ico}`};
+}});
+
+Q.push({type:'mc',concept:'energie',make(){
+  const c=rnd(COMP_FN.filter(x=>["Gloeilamp","Gonser","Motor"].includes(x.c)));
+  const {options,answer}=mcOpts(c.fn, pick(wrongFns(c.c),3));
+  return {q:`Watter energie verander 'n ${c.c.toLowerCase()}?`,options,answer,explain:`${c.c} ${c.fn}.`};
+}});
+
+/* ---------- Stroombaan: definisies ---------- */
+Q.push({type:'mc',concept:'stroombaan',make(){
+  const {options,answer}=mcOpts("'n Geslote pad waardeur elektriese energie vloei",
+    ["'n Oop pad wat geen energie vervoer nie","'n Toestel wat klank maak","'n Materiaal wat nie elektrisiteit gelei nie"]);
+  return {q:"Wat is 'n elektriese stroombaan?",options,answer,explain:"'n Stroombaan is 'n geslote pad waardeur elektriese energie vloei."};
+}});
+
+Q.push({type:'mc',concept:'stroombaan',make(){
+  const {options,answer}=mcOpts("Wanneer die stroombaan 'n geslote lus vorm",
+    ["Wanneer die stroombaan oop is","Wanneer die skakelaar af is","Wanneer daar geen battery is nie"]);
+  return {q:"Wanneer vloei elektrisiteit?",options,answer,explain:"Elektrisiteit vloei net wanneer die stroombaan 'n geslote lus vorm."};
+}});
+
+Q.push({type:'mc',concept:'stroombaan',make(){
+  const {options,answer}=mcOpts("Die stroom vloei nie",
+    ["Die stroom vloei vinniger","Die stroom vloei stadiger","Die stroom word ligenergie"]);
+  return {q:"Wat gebeur as die stroombaan onderbreek is?",options,answer,explain:"As die lus onderbreek is, is dit 'n oop stroombaan — geen stroom vloei nie."};
+}});
+
+Q.push({type:'tf',concept:'stroombaan',make(){
+  return tfQ("'n Elektriese stroombaan moet 'n geslote lus vorm sodat elektrisiteit kan vloei.", true, "Ja — 'n geslote lus is nodig; by 'n oop stroombaan vloei geen stroom nie.");
+}});
+
+Q.push({type:'tf',concept:'stroombaan',make(){
+  return tfQ("By 'n oop stroombaan vloei die stroom vinniger as by 'n geslote stroombaan.", false, "Nee — by 'n oop stroombaan vloei GEEN stroom nie.");
+}});
+
+Q.push({type:'tf',concept:'stroombaan',make(){
+  return tfQ("Kraglyne vervoer elektrisiteit oor lang afstande na huise en besighede.", true, "Ja — groot stroombane soos kraglyne vervoer elektrisiteit oor lang afstande.");
+}});
+
+Q.push({type:'tf',concept:'stroombaan',make(){
+  return tfQ("Stroombaanpanele (gedrukte stroombane) word net in ou toestelle gebruik.", false, "Nee — hulle word in baie moderne toestelle gebruik.");
+}});
+
+/* ---------- Komponente: definisies ---------- */
+Q.push({type:'mc',concept:'komponente',make(){
+  const {options,answer}=mcOpts("'n Bron van elektriese energie",
+    ["'n Toestel wat lig maak","'n Materiaal wat nie gelei nie","'n Pad waar geen stroom vloei nie"]);
+  return {q:"Wat is 'n sel?",options,answer,explain:"'n Sel is 'n bron van elektriese energie met 'n positiewe en negatiewe kant."};
+}});
+Q.push({type:'mc',concept:'komponente',make(){
+  const {options,answer}=mcOpts("Twee of meer selle wat saam gekoppel is",
+    ["Een sel","'n Materiaal wat elektrisiteit gelei","'n Skakelaar in 'n stroombaan"]);
+  return {q:"Wat is 'n battery?",options,answer,explain:"'n Battery is twee of meer selle wat saam gekoppel is."};
+}});
+
+Q.push({type:'mc',concept:'komponente',make(){
+  const {options,answer}=mcOpts("Om die elektriese stroom te vervoer",
+    ["Om lig te maak","Om klank te maak","Om die stroombaan oop of toe te maak"]);
+  return {q:"Hoekom gebruik ons drade in 'n stroombaan?",options,answer,explain:"Drade dra die elektriese stroom van die energiebron na die ander dele van die stroombaan."};
+}});
+
+Q.push({type:'mc',concept:'komponente',make(){
+  const {options,answer}=mcOpts("Dit maak die stroombaan oop of toe",
+    ["Dit maak lig","Dit maak klank","Dit draai die as"]);
+  return {q:"Wat is die taak van 'n skakelaar?",options,answer,explain:"'n Skakelaar maak die stroombaan oop of toe en laat die stroom begin of stop."};
+}});
+
+Q.push({type:'mc',concept:'komponente',make(){
+  const {options,answer}=mcOpts("Selle en batterye",
+    ["Drade en skakelaars","Gloeilampe en gonsers","Motors en waaiers"]);
+  return {q:"Noem die algemeenste energiebronne vir 'n stroombaan.",options,answer,explain:"Selle en batterye is die algemeenste energiebronne."};
+}});
+
+Q.push({type:'tf',concept:'komponente',make(){
+  return tfQ("Elke komponent in 'n stroombaan het 'n spesifieke taak.", true, "Ja — elke komponent het sy eie taak om die stroombaan te laat werk.");
+}});
+
+Q.push({type:'tf',concept:'komponente',make(){
+  return tfQ("'n Skakelaar verander elektriese energie na ligenergie.", false, "Nee — dit is die gloeilamp se taak. 'n Skakelaar maak die stroombaan oop of toe.");
+}});
+
+/* ---------- Energie-omskakeling ---------- */
+Q.push({type:'fill',concept:'energie',make(){
+  const t=rnd([{c:"gloeilamp",w:"ligenergie",ex:"lig"},{c:"gonser",w:"klankenergie",ex:"klank"},{c:"motor",w:"bewegingsenergie",ex:"beweging"}]);
+  const words=["ligenergie","klankenergie","bewegingsenergie","hitte-energie"];
+  return {q:`'n ${t.c[0].toUpperCase()+t.c.slice(1)} verander elektriese energie na ____.`,options:shuffle(words),answer:t.w,explain:`'n ${t.c} verander elektriese energie na ${t.w} (${t.ex}).`};
+}});
+
+Q.push({type:'fill',concept:'energie',make(){
+  const items=[["gloeilamp","ligenergie"],["gonser","klankenergie"],["motor","bewegingsenergie"]];
+  const pair=rnd(items);const c=pair[0],w=pair[1];
+  const words=["ligenergie","klankenergie","bewegingsenergie","elektriese energie"];
+  return {q:`Die ${c} skakel elektriese energie om na ____.`,options:shuffle(words),answer:w,explain:`'n ${c} skakel elektriese energie om na ${w}.`};
+}});
+
+Q.push({type:'tf',concept:'energie',make(){
+  const ok=rnd([true,false]);
+  const c=rnd([["Gloeilamp","ligenergie"],["Gonser","klankenergie"],["Motor","bewegingsenergie"]]);
+  const wrongMap={"ligenergie":"klankenergie","klankenergie":"bewegingsenergie","bewegingsenergie":"ligenergie"};
+  return tfQ(`${c[0]} verander elektriese energie na ${ok?c[1]:wrongMap[c[1]]}.`, ok, `${c[0]} verander elektriese energie na ${c[1]}.`);
+}});
+
+Q.push({type:'mc',concept:'energie',make(){
+  const {options,answer}=mcOpts("Uitsetenergie",
+    ["Insetenergie","Stroomenergie","Isoleerenergie"]);
+  return {q:"Wat word die lig genoem wat 'n gloeilamp uitstraal?",options,answer,explain:"Die lig wat 'n gloeilamp uitstraal, word uitsetenergie genoem."};
+}});
+
+Q.push({type:'mc',concept:'energie',make(){
+  const {options,answer}=mcOpts("Deurklokkies, alarms en waarskuwingstelsels",
+    ["Waaiers en wasmasjiene","Skepe en horlosies","Kraglyne en muurproppe"]);
+  return {q:"Waarvoor word gonsers gebruik?",options,answer,explain:"Gonsers word gebruik in deurklokkies, alarms en ander waarskuwingstelsels."};
+}});
+
+Q.push({type:'mc',concept:'energie',make(){
+  const {options,answer}=mcOpts("Waaiers, wasmasjiene en elektriese bore",
+    ["Deurklokkies en alarms","Gloeilampe en flitse","Selle en batterye"]);
+  return {q:"Noem toestelle wat elektriese motors gebruik.",options,answer,explain:"Motors word gebruik in waaiers, wasmasjiene en elektriese bore."};
+}});
+
+Q.push({type:'tf',concept:'energie',make(){
+  return tfQ("Toestelle skakel elektriese energie om na ander vorme van energie soos lig, klank en beweging.", true, "Ja — toestelle is ontwerp om elektriese energie na ander energie-vorme om te skakel.");
+}});
+/* ---------- Geleiers ---------- */
+Q.push({type:'mc',concept:'geleiers',make(){
+  const {options,answer}=mcOpts("'n Materiaal wat elektrisiteit laat deurvloei",
+    ["'n Materiaal wat elektrisiteit keer","'n Materiaal wat lig maak","'n Materiaal wat klank maak"]);
+  return {q:"Wat is 'n geleier?",options,answer,explain:"'n Geleier is 'n materiaal waardeur elektriese stroom kan vloei."};
+}});
+
+Q.push({type:'mc',concept:'geleiers',make(){
+  const metals=["Koper","Silwer","Goud","Yster","Soutwater"];
+  const correct=shuffle(metals).slice(0,4);
+  const wrong=pick(["Plastiek","Rubber","Glas","Keramiek","Hout","Lug"],2);
+  const all=shuffle([...correct,...wrong]);
+  return {q:"Kies VIER geleiers (materiaal waardeur elektrisiteit vloei).",multi:true,options:all,answer:correct,explain:`Geleiers: ${correct.join(", ")}. Plastiek, rubber, glas en keramiek is isoleerders.`};
+}});
+
+Q.push({type:'mc',concept:'geleiers',make(){
+  const {options,answer}=mcOpts("Silwer en koper",
+    ["Plastiek en rubber","Glas en keramiek","Goud en hout"]);
+  return {q:"Watter twee metale is van die beste geleiers?",options,answer,explain:"Silwer en koper is van die beste geleiers."};
+}});
+
+Q.push({type:'mc',concept:'geleiers',make(){
+  const {options,answer}=mcOpts("Soutwater",
+    ["Suurlemoensap","Plastiekwater","Gedistilleerde water"]);
+  return {q:"Water, veral watter water, gelei elektrisiteit?",options,answer,explain:"Water, veral soutwater, gelei ook elektrisiteit."};
+}});
+
+Q.push({type:'mc',concept:'geleiers',make(){
+  const {options,answer}=mcOpts("Die beweging van elektriese ladings deur 'n geleier",
+    ["Die beweging van water in 'n pyp","Die kleur van 'n draad","Die hitte van 'n gloeilamp"]);
+  return {q:"Wat is elektriese stroom?",options,answer,explain:"Elektriese stroom is die beweging van elektriese ladings deur 'n geleier."};
+}});
+
+Q.push({type:'tf',concept:'geleiers',make(){
+  return tfQ("Die meeste metale gelei elektrisiteit goed.", true, "Ja — metale soos koper en silwer gelei elektrisiteit goed.");
+}});
+
+Q.push({type:'tf',concept:'geleiers',make(){
+  return tfQ("Plastiek is 'n goeie geleier van elektrisiteit.", false, "Nee — plastiek is 'n isoleerder; dit laat nie elektrisiteit deur nie.");
+}});
+
+Q.push({type:'tf',concept:'geleiers',make(){
+  return tfQ("Koperdrade word gebruik om elektrisiteit van een plek na 'n ander te vervoer.", true, "Ja — koperdrade word in elektriese stelsels gebruik om elektrisiteit te vervoer.");
+}});
+
+/* ---------- Isoleerders ---------- */
+Q.push({type:'mc',concept:'isoleerders',make(){
+  const {options,answer}=mcOpts("'n Materiaal wat nie elektrisiteit deurlaat nie",
+    ["'n Materiaal wat elektrisiteit deurlaat","'n Materiaal wat lig maak","'n Bron van energie"]);
+  return {q:"Wat is 'n isoleerder?",options,answer,explain:"'n Isoleerder is 'n materiaal waardeur elektrisiteit nie kan vloei nie."};
+}});
+
+Q.push({type:'mc',concept:'isoleerders',make(){
+  const correct=pick(["Plastiek","Rubber","Glas","Keramiek","Hout","Lug"],4);
+  const wrong=pick(["Koper","Silwer","Goud","Yster","Soutwater"],2);
+  const all=shuffle([...correct,...wrong]);
+  return {q:"Kies VIER isoleerders (materiaal waardeur elektrisiteit NIE vloei nie).",multi:true,options:all,answer:correct,explain:`Isoleerders: ${correct.join(", ")}. Koper, silwer, goud en yster is geleiers.`};
+}});
+
+Q.push({type:'mc',concept:'isoleerders',make(){
+  const {options,answer}=mcOpts("Plastiek en rubber",
+    ["Koper en silwer","Goud en yster","Soutwater en koper"]);
+  return {q:"Watter materiale word gebruik om elektriese drade te isoleer?",options,answer,explain:"Plastiek en rubber word gebruik om elektriese drade te isoleer."};
+}});
+
+Q.push({type:'mc',concept:'isoleerders',make(){
+  const {options,answer}=mcOpts("Dit hou die elektrisiteit binne die draad",
+    ["Dit maak die stroom vinniger","Dit maak die draad warmer","Dit verander die stroom na lig"]);
+  return {q:"Wat doen die isolering om 'n draad?",options,answer,explain:"Die isolering hou die elektrisiteit binne die draad en voorkom dat dit ontsnap en mense beseer of brande veroorsaak."};
+}});
+
+Q.push({type:'tf',concept:'isoleerders',make(){
+  return tfQ("Daar mag geen kaal drade of sigbare stroombane wees nie.", true, "Ja — alle elektriese drade en toestelle moet goed geïsoleer wees.");
+}});
+
+Q.push({type:'tf',concept:'isoleerders',make(){
+  return tfQ("Isoleerders beskerm mense teen elektriese skokke.", true, "Ja — isoleerders keer dat elektrisiteit vloei waar dit nie nodig is nie en help om mense veilig te hou.");
+}});
+/* ---------- Veiligheid ---------- */
+Q.push({type:'mc',concept:'veiligheid',make(){
+  const {options,answer}=mcOpts("Die menslike liggaam bestaan grootliks uit water en gelei elektrisiteit",
+    ["Die menslike liggaam is 'n isoleerder","Die menslike liggaam maak lig","Die menslike liggaam stoor energie"]);
+  return {q:"Hoekom kan 'n elektriese skok vir 'n mens gevaarlik wees?",options,answer,explain:"Die liggaam bestaan grootliks uit water en gelei elektrisiteit — 'n skok kan ernstige beserings veroorsaak en selfs dodelik wees."};
+}});
+
+Q.push({type:'mc',concept:'veiligheid',make(){
+  const {options,answer}=mcOpts("Moenie aan hulle raak nie; gebruik 'n nie-geleier soos 'n droë houtbesem om hulle weg te stoot",
+    ["Gryp hulle en trek hulle weg","Gooi water oor hulle","Sny die draad met 'n metaalskêr"]);
+  return {q:"Wat moet jy doen as iemand aan 'n lewendige elektriese draad vashou?",options,answer,explain:"Moenie aan iemand raak wat aan 'n lewendige draad vashou nie — gebruik 'n nie-geleier (soos 'n droë houtbesem of plastiekvoorwerp) om die persoon weg te stoot."};
+}});
+
+Q.push({type:'mc',concept:'veiligheid',make(){
+  const {options,answer}=mcOpts("Met sand of 'n chemiese brandblusser",
+    ["Met water","Met 'n nat lap","Deur daarop te blaas"]);
+  return {q:"Hoe blus jy 'n elektriese brand?",options,answer,explain:"Moenie water gebruik vir 'n elektriese brand nie — gebruik sand of 'n chemiese brandblusser."};
+}});
+
+Q.push({type:'mc',concept:'veiligheid',make(){
+  const {options,answer}=mcOpts("Slegs 'n gekwalifiseerde elektrisiën",
+    ["Enige persoon","Die onderwyser","Die naaste familielid"]);
+  return {q:"Wie mag beskadigde elektriese toerusting herstel?",options,answer,explain:"Slegs 'n gekwalifiseerde elektrisiën mag beskadigde elektriese toerusting herstel."};
+}});
+
+Q.push({type:'mc',concept:'veiligheid',make(){
+  const {options,answer}=mcOpts("Skakel die krag af en trek die prop uit",
+    ["Vul dit met water","Hou die toestel aan terwyl jy dit gebruik","Gebruik 'n beskadigde koord"]);
+  return {q:"Wat moet jy doen voordat jy 'n ketel of strykyster met water vul?",options,answer,explain:"Skakel die muurprop af en trek die prop uit voordat jy 'n toestel met water vul."};
+}});
+
+Q.push({type:'tf',concept:'veiligheid',make(){
+  return tfQ("Dit is veilig om elektriese toestelle naby water te gebruik.", false, "Nee — moenie elektriese toestelle naby of in water gebruik nie, soos in die badkamer.");
+}});
+
+Q.push({type:'tf',concept:'veiligheid',make(){
+  return tfQ("Jy moet nooit 'n beskadigde koord gebruik nie.", true, "Ja — as 'n koord se isolering beskadig is, moet dit vervang of herstel word voordat dit weer gebruik word.");
+}});
+
+Q.push({type:'tf',concept:'veiligheid',make(){
+  return tfQ("Water is die beste manier om 'n elektriese brand te blus.", false, "Nee — gebruik sand of 'n chemiese brandblusser; water gelei elektrisiteit.");
+}});
+
+Q.push({type:'tf',concept:'veiligheid',make(){
+  return tfQ("Moenie aan iemand raak wat aan 'n lewendige elektriese draad vashou nie.", true, "Ja — jy kan self 'n elektriese skok kry. Gebruik 'n nie-geleier om die persoon te help.");
+}});
+
+/* ---------- Simbole & diagramme ---------- */
+Q.push({type:'tf',concept:'simbole',make(){
+  return tfQ("Stroombaandiagramme gebruik simbole om die komponente van 'n stroombaan voor te stel.", true, "Ja — elke komponent het sy eie simbool sodat almal mekaar se diagramme kan verstaan.");
+}});
+
+Q.push({type:'tf',concept:'simbole',make(){
+  return tfQ("Elke komponent het sy eie simbool in 'n stroombaandiagram.", true, "Ja — elke komponent word met sy eie standaard simbool voorgestel.");
+}});
+
+Q.push({type:'mc',concept:'simbole',make(){
+  const {options,answer}=mcOpts("Sodat almal mekaar se diagramme kan verstaan en die stroombane kan bou",
+    ["Sodat die diagramme mooier lyk","Sodat die stroom vinniger vloei","Sodat daar minder drade nodig is"]);
+  return {q:"Hoekom gebruik ons standaard simbole in stroombaandiagramme?",options,answer,explain:"Sodat almal mekaar se stroombaandiagramme kan verstaan en die stroombane vir die diagramme kan bou."};
+}});
+/* ---------- Pas kolom (match) ---------- */
+const MATCH_POOLS = [
+  {concept:'energie', q:"Pas elke toestel by die energie waarna dit omskakel.", pairs:[["Gloeilamp","Ligenergie"],["Gonser","Klankenergie"],["Motor","Bewegingsenergie"],["Sel","Elektriese energie"]]},
+  {concept:'komponente', q:"Pas elke komponent by sy taak.", pairs:[["Sel","Bron van elektriese energie"],["Skakelaar","Maak stroombaan oop of toe"],["Drade","Dra die elektriese stroom"],["Battery","Twee of meer selle saam"]]},
+  {concept:'geleiers', q:"Pas die geleiers by hulle gebruik.", pairs:[["Koper","Drade in elektriese stelsels"],["Soutwater","Gelei elektrisiteit in water"],["Silwer","Een van die beste geleiers"],["Elektriese koord","Verbind toestel met kragtoevoer"]]},
+  {concept:'veiligheid', q:"Pas elke veiligheidsreël by die regte situasie.", pairs:[["Elektriese brand","Sand of chemiese brandblusser"],["Lewendige draad","Moenie aanraak nie — gebruik houtbesem"],["Beskadigde koord","Vervang of herstel dit"],["Toestel naby water","Moenie gebruik nie"]]},
+  {concept:'isoleerders', q:"Pas die isoleerders by hulle voorbeelde.", pairs:[["Plastiek","Isolering om drade"],["Rubber","Handvatsels van elektrisiëns se gereedskap"],["Glas","Isoleerder wat nie elektrisiteit deurlaat nie"],["Keramiek","Isoleerder (nie-metaal materiaal)"]]},
+  {concept:'stroombaan', q:"Pas die stroombaan by die regte beskrywing.", pairs:[["Geslote stroombaan","Stroom vloei"],["Oop stroombaan","Geen stroom vloei nie"],["Kraglyn","Vervoer elektrisiteit oor lang afstande"],["Stroombaanpaneel","Metaalpaaie op 'n paneel in moderne toestelle"]]}
+];
+Q.push({type:'match',concept:'',make(){
+  const pool=rnd(MATCH_POOLS);
+  const pairs=shuffle(pool.pairs.slice());
+  const left=pairs.map(p=>p[0]);
+  const right=shuffle(pairs.map(p=>p[1]));
+  return {q:pool.q, concept:pool.concept, pairs, left, right, answer:null, explain:"Koppel elke item links met die korrekte een regs."};
+}});
+
+/* ---------- Benoem komponent (label diagram) ---------- */
+const LABEL_DIAGRAMS = {
+  circuit1:{
+    title:"Benoem die komponente van hierdie stroombaan",
+    slots:[
+      {id:'l1', name:'Sel', x:70, y:150, r:26},
+      {id:'l2', name:'Gloeilamp', x:330, y:150, r:26},
+      {id:'l3', name:'Skakelaar', x:200, y:40, r:26},
+      {id:'l4', name:'Drade', x:200, y:230, r:40}
+    ],
+    names:['Sel','Battery','Gloeilamp','Gonser','Motor','Skakelaar','Drade']
+  },
+  device:{
+    title:"Benoem die toestelle wat hierdie energie-omskakelings doen",
+    slots:[
+      {id:'l1', name:'Gloeilamp', x:80, y:90, r:26},
+      {id:'l2', name:'Gonser', x:220, y:90, r:26},
+      {id:'l3', name:'Motor', x:360, y:90, r:26}
+    ],
+    names:['Gloeilamp','Gonser','Motor','Sel','Battery','Skakelaar']
+  }
+};
+Q.push({type:'label',concept:'simbole',make(){
+  const key=rnd(['circuit1','device']);
+  const d=LABEL_DIAGRAMS[key];
+  const slotOrder=shuffle(d.slots.map(s=>s.id));
+  return {q:d.title, diagram:key, slots:d.slots, slotOrder, names:shuffle(d.names.slice()), explain:"Benoem elke nommer met die regte komponentnaam."};
+}});
+Q.push({type:'label',concept:'simbole',make(){
+  const key=rnd(['circuit1','device']);
+  const d=LABEL_DIAGRAMS[key];
+  const slotOrder=shuffle(d.slots.map(s=>s.id));
+  return {q:d.title, diagram:key, slots:d.slots, slotOrder, names:shuffle(d.names.slice()), explain:"Benoem elke nommer met die regte komponentnaam."};
+}});
+
+/* ---------- Bou skets en benoem (build) ---------- */
+Q.push({type:'build',concept:'simbole',make(){
+  const scene=rnd([
+    {q:"Bou die stroombaan: plaas die SEL, SKAKELAAR en GLOEILAMP in die regte volgorde sodat die lamp kan brand.", slots:[
+      {id:'b1',name:'Sel',pos:"links"},{id:'b2',name:'Skakelaar',pos:"bo"},{id:'b3',name:'Gloeilamp',pos:"regs"}
+    ], pieces:[['b1','Sel','🔋'],['b2','Skakelaar','⏻'],['b3','Gloeilamp','💡']]},
+    {q:"Bou die stroombaan: plaas die BATTERY, SKAKELAAR en MOTOR sodat die motor kan draai.", slots:[
+      {id:'b1',name:'Battery',pos:"links"},{id:'b2',name:'Skakelaar',pos:"bo"},{id:'b3',name:'Motor',pos:"regs"}
+    ], pieces:[['b1','Battery','🔋'],['b2','Skakelaar','⏻'],['b3','Motor','⚙️']]},
+    {q:"Bou die stroombaan: plaas die SEL, SKAKELAAR en GONSER sodat die gonser kan gons.", slots:[
+      {id:'b1',name:'Sel',pos:"links"},{id:'b2',name:'Skakelaar',pos:"bo"},{id:'b3',name:'Gonser',pos:"regs"}
+    ], pieces:[['b1','Sel','🔋'],['b2','Skakelaar','⏻'],['b3','Gonser','🔔']]}
+  ]);
+  return {q:scene.q, slots:scene.slots, pieces:shuffle(scene.pieces.map(p=>({slot:p[0],name:p[1],ico:p[2]}))), explain:"Die energiebron (sel/battery) begin die stroombaan, die skakelaar beheer dit, en die uitsettoestel (lamp/motor/gonser) verander die energie."};
+}});
+Q.push({type:'build',concept:'simbole',make(){
+  const scene=rnd([
+    {q:"Bou die stroombaan: plaas die SEL, SKAKELAAR en GLOEILAMP in die regte volgorde sodat die lamp kan brand.", slots:[
+      {id:'b1',name:'Sel',pos:"links"},{id:'b2',name:'Skakelaar',pos:"bo"},{id:'b3',name:'Gloeilamp',pos:"regs"}
+    ], pieces:[['b1','Sel','🔋'],['b2','Skakelaar','⏻'],['b3','Gloeilamp','💡']]},
+    {q:"Bou die stroombaan: plaas die BATTERY, SKAKELAAR en MOTOR sodat die motor kan draai.", slots:[
+      {id:'b1',name:'Battery',pos:"links"},{id:'b2',name:'Skakelaar',pos:"bo"},{id:'b3',name:'Motor',pos:"regs"}
+    ], pieces:[['b1','Battery','🔋'],['b2','Skakelaar','⏻'],['b3','Motor','⚙️']]},
+    {q:"Bou die stroombaan: plaas die SEL, SKAKELAAR en GONSER sodat die gonser kan gons.", slots:[
+      {id:'b1',name:'Sel',pos:"links"},{id:'b2',name:'Skakelaar',pos:"bo"},{id:'b3',name:'Gonser',pos:"regs"}
+    ], pieces:[['b1','Sel','🔋'],['b2','Skakelaar','⏻'],['b3','Gonser','🔔']]}
+  ]);
+  return {q:scene.q, slots:scene.slots, pieces:shuffle(scene.pieces.map(p=>({slot:p[0],name:p[1],ico:p[2]}))), explain:"Die energiebron (sel/battery) begin die stroombaan, die skakelaar beheer dit, en die uitsettoestel (lamp/motor/gonser) verander die energie."};
+}});
+
+/* ---------- Voltooi sin (complete) ---------- */
+Q.push({type:'complete',concept:'stroombaan',make(){
+  const c=rnd([
+    {q:"'n Elektriese stroombaan vervoer ____ van een plek na 'n ander.", w:"elektriese energie", opt:["elektriese energie","klankenergie","hitte-energie","bewegingsenergie"]},
+    {q:"'n Stroombaan moet 'n ____ vorm sodat elektrisiteit kan vloei.", w:"geslote lus", opt:["geslote lus","oop pad","driehoek","vierkant"]},
+    {q:"As die stroombaan onderbreek is, vloei ____.", w:"geen stroom nie", opt:["geen stroom nie","baie stroom","min stroom","net lig"]},
+    {q:"Groot stroombane soos ____ vervoer elektrisiteit oor lang afstande.", w:"kraglyne", opt:["kraglyne","flitskaarte","batterye","skakelaars"]}
+  ]);
+  return {q:c.q, options:shuffle(c.opt), answer:c.w, explain:`Die korrekte antwoord is: ${c.w}.`};
+}});
+
+Q.push({type:'complete',concept:'veiligheid',make(){
+  const c=rnd([
+    {q:"Moenie elektriese toestelle naby ____ gebruik nie.", w:"water", opt:["water","koper","lig","klank"]},
+    {q:"Gebruik nooit 'n ____ koord nie.", w:"beskadigde", opt:["beskadigde","nuwe","lang","koper"]},
+    {q:"Gebruik ____ of 'n chemiese brandblusser vir 'n elektriese brand.", w:"sand", opt:["sand","water","papier","plastiek"]},
+    {q:"Skakel die ____ af voordat jy 'n toestel herstel.", w:"krag", opt:["krag","lig","klank","deur"]}
+  ]);
+  return {q:c.q, options:shuffle(c.opt), answer:c.w, explain:`Die korrekte antwoord is: ${c.w}.`};
+}});
+
+Q.push({type:'complete',concept:'geleiers',make(){
+  const c=rnd([
+    {q:"Drade word gewoonlik van ____ gemaak, omdat dit elektrisiteit goed gelei.", w:"koper", opt:["koper","plastiek","rubber","glas"]},
+    {q:"Silwer en ____ is van die beste geleiers.", w:"koper", opt:["koper","hout","keramiek","papier"]},
+    {q:"Drade is bedek met ____-isolering.", w:"plastiek", opt:["plastiek","koper","yster","water"]}
+  ]);
+  return {q:c.q, options:shuffle(c.opt), answer:c.w, explain:`Die korrekte antwoord is: ${c.w}.`};
+}});
+
+/* ---------- Vasvra oor sleutelwoorde (meerkeuse op definisies) ---------- */
+const KW_QUIZ = [
+  ["Komponente","Dele van 'n elektriese stroombaan"],
+  ["Gonser","'n Elektriese toestel wat elektriese energie na klankenergie omskakel"],
+  ["Oordrag","Die proses waardeur energie van een deel van 'n stelsel na 'n ander beweeg"],
+  ["Energiebron","Die deel wat die elektriese energie verskaf sodat die stroombaan kan werk"],
+  ["Stroombaandiagram","Diagram met standaard simbole vir elektriese komponente"],
+  ["Uitsetenergie","Die energie wat 'n toestel uitsit of lewer"]
+];
+Q.push({type:'mc',concept:'sleutelwoorde',make(){
+  const pair=rnd(KW_QUIZ);
+  const wrong=pick(KW_QUIZ.filter(x=>x[0]!==pair[0]).map(x=>x[1]),3);
+  const {options,answer}=mcOpts(pair[1],wrong);
+  return {q:`Wat beteken die term "${pair[0]}"?`,options,answer,explain:`${pair[0]} = ${pair[1]}.`};
+}});
+Q.push({type:'mc',concept:'sleutelwoorde',make(){
+  const pair=rnd(KW_QUIZ);
+  const wrong=pick(KW_QUIZ.filter(x=>x[1]!==pair[1]).map(x=>x[0]),3);
+  const {options,answer}=mcOpts(pair[0],wrong);
+  return {q:`Watter term pas by hierdie definisie: "${pair[1]}"?`,options,answer,explain:`${pair[0]} = ${pair[1]}.`};
+}});
+/* ================= KERN ================= */
+const DB_KEY='TutorLeerDB_v1';
+let DB=null;
+
+function defaultDB(){
+  return {subjects:{ nw_stroombane:{created:Date.now(),custom:false}},
+    activeSubject:'nw_stroombane',
+    profiles:[],activeProfileId:null,
+    progress:{},history:[],settings:{sound:true}};
+}
+function freshProgress(){
+  return {concepts:{},flash:{},read:{},guide:{},puzzles:{},exercises:0,studyCount:0,streak:0,best:0};
+}
+function saveDB(){try{localStorage.setItem(DB_KEY,JSON.stringify(DB))}catch(e){}}
+function loadDB(){
+  try{
+    const raw=localStorage.getItem(DB_KEY);
+    if(raw)return JSON.parse(raw);
+  }catch(e){}
+  return null;
+}
+function todayStr(){return new Date().toISOString().slice(0,10)}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+
+function migrate(oldDB){
+  const db=defaultDB();
+  db.subjects=oldDB.subjects||db.subjects;
+  db.activeSubject=oldDB.activeSubject||'nw_stroombane';
+  db.history=oldDB.history||[];
+  db.settings=oldDB.settings||{sound:true};
+  if(oldDB.profiles&&oldDB.profiles.length){
+    db.profiles=oldDB.profiles;
+    db.activeProfileId=oldDB.activeProfileId;
+    db.progress=oldDB.progress||{};
+  }else{
+    const prof={id:'p1',naam:'Leerder',van:'',graad:7,datum:todayStr()};
+    db.profiles=[prof];db.activeProfileId='p1';
+    db.progress['p1']=oldDB.progress||{};
+  }
+  return db;
+}
+
+/* ---------- Profiele ---------- */
+function getProfile(){return DB.profiles.find(p=>p.id===DB.activeProfileId)||null}
+function profileName(p){return (p.naam||'')+(p.van?' '+p.van:'')}
+function subj(id){return id===SUBJECT_NW.id?SUBJECT_NW:(DB.subjects[id]&&DB.subjects[id].data)||null}
+function getActiveSubj(){return subj(DB.activeSubject)}
+function getProg(subjectId){
+  subjectId=subjectId||DB.activeSubject;
+  if(!DB.activeProfileId)return freshProgress();
+  if(!DB.progress[DB.activeProfileId])DB.progress[DB.activeProfileId]={};
+  if(!DB.progress[DB.activeProfileId][subjectId])DB.progress[DB.activeProfileId][subjectId]=freshProgress();
+  return DB.progress[DB.activeProfileId][subjectId];
+}
+function myHistory(subjectId){
+  return DB.history.filter(h=>h.profileId===DB.activeProfileId&&(!subjectId||h.subjectId===subjectId));
+}
+
+/* ---------- Login ---------- */
+function renderLogin(){
+  const back=document.getElementById('loginBack');
+  if(!back)return;
+  const need=!DB.activeProfileId||!getProfile();
+  back.classList.toggle('hidden',!need);
+  if(!need){
+    const p=getProfile();
+    document.getElementById('profileChip').textContent='👤 '+profileName(p)+(p.graad?' (Gr '+p.graad+')':'');
+    return;
+  }
+  document.getElementById('lgDatum').value=todayStr();
+  const pick=document.getElementById('loginPick');
+  const form=document.getElementById('loginForm');
+  if(DB.profiles.length){
+    document.getElementById('loginPickList').innerHTML=DB.profiles.map(p=>`
+      <div class="profile-pick" onclick="loginAs('${p.id}')">
+        <span class="pp-ico">👤</span>
+        <div><b>${esc(profileName(p))}</b><span>Graad ${p.graad} • Sedert ${p.datum}</span></div>
+      </div>`).join('');
+    pick.classList.remove('hidden');
+    form.classList.add('hidden');
+  }else{
+    pick.classList.add('hidden');
+    form.classList.remove('hidden');
+  }
+}
+function showLoginForm(){
+  document.getElementById('loginPick').classList.add('hidden');
+  document.getElementById('loginForm').classList.remove('hidden');
+}
+function doLogin(){
+  const naam=document.getElementById('lgNaam').value.trim();
+  const van=document.getElementById('lgVan').value.trim();
+  const graad=parseInt(document.getElementById('lgGraad').value)||7;
+  const datum=document.getElementById('lgDatum').value||todayStr();
+  if(!naam){const e=document.getElementById('loginErr');e.style.display='block';e.textContent='Gee asseblief jou naam in.';return}
+  const err=document.getElementById('loginErr');err.style.display='none';
+  let p=DB.profiles.find(x=>x.naam.toLowerCase()===naam.toLowerCase()&&(x.van||'').toLowerCase()===van.toLowerCase());
+  if(p){p.graad=graad;p.datum=datum||p.datum}
+  else{p={id:'p'+Date.now(),naam,van,graad,datum};DB.profiles.push(p)}
+  DB.activeProfileId=p.id;
+  saveDB();renderLogin();renderResumePill();go('dashboard');
+}
+function loginAs(id){
+  DB.activeProfileId=id;saveDB();renderLogin();renderResumePill();go('dashboard');
+}
+function logout(){
+  DB.activeProfileId=null;saveDB();
+  document.getElementById('loginBack').classList.remove('hidden');
+  renderLogin();
+}
+
+/* ---------- Konsep statistiek ---------- */
+function recordConcept(concept,ok){
+  const p=getProg();
+  if(!concept)return;
+  if(!p.concepts[concept])p.concepts[concept]={n:0,ok:0};
+  p.concepts[concept].n++;
+  if(ok)p.concepts[concept].ok++;
+  saveDB();
+}
+function conceptPct(concept){
+  const p=getProg(),c=p.concepts[concept];
+  if(!c||!c.n)return null;
+  return Math.round(100*c.ok/c.n);
+}
+function conceptLevel(pct){
+  if(pct===null)return{label:'Nog nie',color:'#94a3b8'};
+  if(pct>=80)return{label:'Meester',color:'#16a34a'};
+  if(pct>=60)return{label:'Goed',color:'#22c55e'};
+  if(pct>=40)return{label:'Leer nog',color:'#f59e0b'};
+  return{label:'Begin',color:'#ef4444'};
+}
+function overallMastery(){
+  const p=getProg();
+  const cs=Object.keys(p.concepts);
+  if(!cs.length)return 0;
+  let sum=0,used=0;
+  cs.forEach(c=>{const pct=conceptPct(c);if(pct!==null){sum+=pct;used++}});
+  return used?Math.round(sum/used):0;
+}
+function activeSubjConcepts(){
+  const s=getActiveSubj();
+  const ids=new Set();
+  (s.sections||[]).forEach(sec=>ids.add(sec.concept));
+  return Array.from(ids);
+}
+/* ---------- Roeteer ---------- */
+let currentView='dashboard';
+function go(view){
+  currentView=view;
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.getElementById('view-'+view).classList.add('active');
+  document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===view));
+  window.scrollTo({top:0});
+  renderView(view);
+}
+function renderView(view){
+  if(view==='dashboard')renderDashboard();
+  if(view==='study')renderStudy();
+  if(view==='flashcards')renderFlashcards();
+  if(view==='practice')renderPracticeMenu();
+  if(view==='puzzles')renderPuzzleMenu();
+  if(view==='tests')renderTests();
+  if(view==='progress')renderProgress();
+  if(view==='upload')renderUpload();
+}
+function refreshSubjectSelect(){
+  const sel=document.getElementById('subjectSelect');
+  sel.innerHTML='';
+  const subs=[SUBJECT_NW,...Object.entries(DB.subjects).filter(([id,s])=>id!==SUBJECT_NW.id&&s.data).map(([id,s])=>s.data)];
+  subs.forEach(s=>{
+    const o=document.createElement('option');
+    o.value=s.id;o.textContent=s.emoji+' '+s.name;
+    sel.appendChild(o);
+  });
+  sel.value=DB.activeSubject;
+}
+function init(){
+  DB=loadDB();
+  if(!DB)DB=defaultDB();
+  else if(!DB.profiles)DB=migrate(DB);
+  saveDB();
+  refreshSubjectSelect();
+  document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>go(b.dataset.view)));
+  renderResumePill();
+  renderLogin();
+  tutorInit();
+  go('dashboard');
+}
+function switchSubject(id){
+  DB.activeSubject=id;saveDB();
+  refreshSubjectSelect();
+  renderResumePill();
+  go('dashboard');
+}
+function renderResumePill(){
+  const t=DB.activeTest;
+  const pill=document.getElementById('resumePill');
+  if(t&&t.profileId===DB.activeProfileId&&t.subjectId===DB.activeSubject&&!t.finished){pill.classList.remove('hidden');pill.textContent=(t.answers.filter(a=>a!=null).length)||0}
+  else pill.classList.add('hidden');
+}
+
+/* ---------- Resumé kaart ---------- */
+function resumeCardHTML(){
+  const t=DB.activeTest;
+  if(!t||t.profileId!==DB.activeProfileId||t.subjectId!==DB.activeSubject||t.finished)return '';
+  const total=t.questions.length;
+  const done=t.answers.filter(a=>a!=null).length;
+  return `<div class="resume-card">
+    <span class="r-ico">⏱️</span>
+    <div style="flex:1;min-width:180px">
+      <b>Daar is 'n toets aan die gang!</b>
+      <p>${t.name} — jy is by vraag ${Math.min(done+1,total)} van ${total}. Wil jy voortgaan?</p>
+    </div>
+    <button class="btn btn-amber" onclick="resumeTest()">▶ Gaan voort</button>
+    <button class="btn btn-outline btn-sm" onclick="discardTest()">❌ Kanselleer</button>
+  </div>`;
+}
+
+/* ---------- Klank ---------- */
+let audioCtx=null;
+function sfx(kind){
+  try{
+    if(DB.settings&&DB.settings.sound===false)return;
+    if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state==='suspended')audioCtx.resume();
+    const t=audioCtx.currentTime;
+    const osc=audioCtx.createOscillator(),g=audioCtx.createGain();
+    osc.connect(g);g.connect(audioCtx.destination);
+    if(kind==='good'){osc.frequency.setValueAtTime(523,t);osc.frequency.setValueAtTime(784,t+0.09);g.gain.setValueAtTime(0.1,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.3);osc.start(t);osc.stop(t+0.32)}
+    else if(kind==='bad'){osc.type='sawtooth';osc.frequency.setValueAtTime(180,t);g.gain.setValueAtTime(0.09,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.25);osc.start(t);osc.stop(t+0.26)}
+    else if(kind==='win'){const notes=[523,659,784,1047];notes.forEach((f,i)=>{osc.frequency.setValueAtTime(f,t+i*0.12);g.gain.setValueAtTime(0.09,t+i*0.12);g.gain.exponentialRampToValueAtTime(0.001,t+i*0.12+0.12)});osc.start(t);osc.stop(t+0.55)}
+  }catch(e){}
+}
+function toggleSound(){
+  DB.settings=DB.settings||{};
+  DB.settings.sound=!DB.settings.sound;saveDB();
+  const b=document.getElementById('soundBtn');
+  if(b)b.textContent=DB.settings.sound?'🔊':'🔇';
+}
+
+/* ---------- Konfetti ---------- */
+function confetti(){
+  const colors=['#f43f5e','#f59e0b','#22c55e','#3b82f6','#8b5cf6','#ec4899'];
+  for(let i=0;i<70;i++){
+    const el=document.createElement('div');
+    el.className='confetti';
+    el.style.left=Math.random()*100+'vw';
+    el.style.background=colors[Math.floor(Math.random()*colors.length)];
+    el.style.animationDuration=(2+Math.random()*2.5)+'s';
+    el.style.animationDelay=(Math.random()*0.6)+'s';
+    el.style.borderRadius=Math.random()>0.5?'50%':'2px';
+    el.style.transform='rotate('+Math.random()*360+'deg)';
+    document.body.appendChild(el);
+    setTimeout(()=>el.remove(),5200);
+  }
+}
+
+/* ---------- Modal ---------- */
+function modal(html){
+  document.getElementById('modalRoot').innerHTML=`<div class="modal-back" onclick="if(event.target===this)closeModal()"><div class="modal">${html}</div></div>`;
+}
+function closeModal(){document.getElementById('modalRoot').innerHTML=''}
+
+/* ---------- Prestasies ---------- */
+function badges(){
+  const p=getProg(),hist=myHistory();
+  const out=[];
+  if(hist.length>0)out.push({ico:'🎯',t:'Eerste toets',d:'Jy het jou eerste toets geskryf'});
+  const t80=hist.filter(h=>h.pct>=80).length;
+  if(t80>=1)out.push({ico:'💪',t:'80%+ behaal',d:'Jy het 80% of meer in '+(t80===1?'\'n toets':t80+' toetse')+' gekry'});
+  if(t80>=3)out.push({ico:'🌟',t:'Toetsheld',d:'Drie toetse van 80% of meer'});
+  if(hist.length>=5)out.push({ico:'📚',t:'Ywerige leerder',d:'Vyf toetse geskryf'});
+  const flashOk=Object.values(p.flash).filter(f=>f.box>=3).length;
+  if(flashOk>=10)out.push({ico:'🃏',t:'Flitskaart-meester',d:'10+ flitskaarte in boks 3'});
+  const pu=Object.keys(p.puzzles).length;
+  if(pu>=3)out.push({ico:'🧩',t:'Puzzle-kampioen',d:'3 puzzles voltooi'});
+  if(overallMastery()>=80)out.push({ico:'🏆',t:'Kennis-kampioen',d:'Algehele kennis 80%+'});
+  const readN=Object.keys(p.read).length;
+  if(readN>=7)out.push({ico:'📖',t:'Studeerder',d:'Al die opsommings gelees'});
+  if(!out.length)out.push({ico:'🌱',t:'Beginner',d:'Voltooi jou eerste aktiwiteite om prestasies te verdien'});
+  return out;
+}
+/* ---------- Uitvoer / invoer (vordering) ---------- */
+function exportProfile(){
+  if(!DB.activeProfileId)return;
+  const p=getProfile();
+  const data={tutorleerExport:1,profile:p,
+    progress:DB.progress[p.id]||{},
+    history:myHistory(),
+    activeSubject:DB.activeSubject};
+  const blob=new Blob([JSON.stringify(data,null,1)],{type:'application/json'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=(p.naam||'leerder')+'_vordering.json';
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+function importProfile(file){
+  const reader=new FileReader();
+  reader.onload=()=>{
+    try{
+      const data=JSON.parse(reader.result);
+      if(!data.profile||!data.profile.naam){alert("Hierdie lêer is nie 'n TutorLeer-vorderingslêer nie.");return}
+      // bestaande profiel of nuut
+      let p=DB.profiles.find(x=>x.id===data.profile.id);
+      if(!p){p=data.profile;DB.profiles.push(p)}
+      DB.progress[p.id]=data.progress||{};
+      // geskiedenis: vervang net hierdie profiel se inskrywings
+      DB.history=DB.history.filter(h=>h.profileId!==p.id).concat(data.history||[]);
+      DB.activeProfileId=p.id;
+      if(data.activeSubject&&DB.subjects[data.activeSubject])DB.activeSubject=data.activeSubject;
+      saveDB();renderLogin();refreshSubjectSelect();renderResumePill();go('dashboard');
+    }catch(e){alert("Kon nie die lêer lees nie — is dit 'n TutorLeer-vorderingslêer?")}
+  };
+  reader.readAsText(file);
+}
+function exportAllProfiles(){
+  const blob=new Blob([JSON.stringify(DB,null,1)],{type:'application/json'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='tutorleer_almal_rugsteun.json';
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+/* ================= DASHBOARD ================= */
+function renderDashboard(){
+  const s=getActiveSubj(),p=getProg();
+  document.getElementById('heroSubject').textContent=s.name;
+  const m=overallMastery();
+  document.getElementById('masteryPct').textContent=m+'%';
+  const ring=document.getElementById('masteryRing');
+  const circ=326.7*(1-m/100);
+  ring.style.strokeDashoffset=circ;
+  document.getElementById('dashTests').textContent=myHistory().length;
+  document.getElementById('dashCards').textContent=Object.keys(p.flash).length;
+  document.getElementById('dashPuzzles').textContent=Object.keys(p.puzzles).length;
+  document.getElementById('dashStreak').textContent=p.streak||0;
+  const hrs=new Date().getHours();
+  const greet=hrs<12?'Goeie môre':hrs<18?'Goeie middag':'Goeie aand';
+  document.getElementById('dashGreeting').textContent=greet+', student!';
+  document.getElementById('dashSub').textContent='Leer, oefen en toets jouself sodat jy die toets 100% ken: '+s.name+'.';
+  document.getElementById('resumeArea').innerHTML=resumeCardHTML();
+
+  // Topics
+  const concepts=activeSubjConcepts();
+  const html=concepts.map(c=>{
+    const pct=conceptPct(c),lv=conceptLevel(pct);
+    const cc=CONCEPTS[c];
+    return `<div class="topic-row">
+      <span class="t-ico">${cc?cc.ico:'📘'}</span>
+      <div class="t-info">
+        <div class="t-name"><span>${cc?cc.name:c}</span><span class="t-pct">${pct===null?'—':pct+'%'}</span></div>
+        <div class="bar"><i style="width:${pct===null?0:pct}%;background:${lv.color}"></i></div>
+      </div>
+      <span class="level-pill" style="background:${lv.color}22;color:${lv.color}">${lv.label}</span>
+    </div>`;
+  }).join('');
+  document.getElementById('dashTopics').innerHTML=html||'<div class="empty-state"><div class="e-ico">🌱</div>Doen nog oefeninge om jou kennisvlakke te sien.</div>';
+
+  // Recent
+  const hist=myHistory().slice(-4).reverse();
+  document.getElementById('dashRecent').innerHTML=hist.length?hist.map(h=>{
+    const cls=h.pct>=80?'score-good':h.pct>=50?'score-ok':'score-bad';
+    return `<div class="hist-row"><span>📝</span><div><b>${esc(h.name)}</b><br><span class="h-date">${new Date(h.date).toLocaleString('af-ZA',{day:'numeric',month:'short'})} — ${h.type}</span></div><span class="h-score ${cls}">${h.score}/${h.total} (${h.pct}%)</span></div>`;
+  }).join(''):'<div class="empty-state"><div class="e-ico">📝</div>Nog geen toetse geskryf nie. Klik "Skryf toets" om te begin!</div>';
+
+  // Tips
+  const tips=[];
+  const weak=(activeSubjConcepts()||[]).filter(c=>{const pct=conceptPct(c);return pct===null||pct<60});
+  if(weak.length)tips.push({ico:'📖',t:'Studeer eers',d:'Jou swakste konsepte: '+weak.map(c=>CONCEPTS[c]?CONCEPTS[c].name:c).join(', ')+'. Lees die opsommings en flitskaarte.',btn:'Studeer',v:'study'});
+  else if(Object.keys(p.flash).length===0)tips.push({ico:'🃏',t:'Begin met flitskaarte',d:'Gaan deur al die flitskaarte om die kernkonsepte vas te lê.',btn:'Flitskaarte',v:'flashcards'});
+  if(myHistory().length===0)tips.push({ico:'📝',t:'Skryf \'n mini-toets',d:'Begin met \'n 30-vraag toets om te sien waar jy staan.',btn:'Toetse',v:'tests'});
+  if(tips.length<2)tips.push({ico:'🧩',t:'Speel \'n puzzle',d:'Die legkaart en woordsoek help jou brein om te onthou.',btn:'Puzzles',v:'puzzles'});
+  document.getElementById('dashTips').innerHTML=tips.map(t=>`<div class="guide-step"><span class="g-n">${t.ico}</span><div class="g-txt"><b>${t.t}</b><span>${t.d}</span></div><button class="btn btn-sm btn-primary" onclick="go('${t.v}')">${t.btn}</button></div>`).join('');
+}
+
+/* ================= STUDEER ================= */
+function renderStudy(){
+  const s=getActiveSubj();
+  const read=getProg().read;
+  document.getElementById('studySummary').innerHTML=`
+    <div style="display:flex;justify-content:flex-end;margin-bottom:10px">
+      <button class="btn btn-sm btn-gray" onclick="markAllRead()">✅ Merk almal as gelees</button>
+    </div>
+    ${s.sections.map(sec=>{
+      const done=!!read[sec.id];
+      return `<div class="acc ${done?'open':''}" id="acc-${sec.id}">
+        <button class="acc-head" onclick="toggleAcc('${sec.id}')">
+          <span class="acc-ico">${sec.ico}</span>
+          <span>${sec.title}</span>
+          ${done?'<span class="badge-soft">✓ Gelees</span>':''}
+          <span class="arrow">▼</span>
+        </button>
+        <div class="acc-body">
+          <ul>${sec.points.map(pt=>'<li>'+pt+'</li>').join('')}</ul>
+          ${sec.notes?sec.notes.map(n=>`<div class="${n.type}">${n.text}</div>`).join(''):''}
+          ${sec.table?`<table class="simple" style="margin-top:8px"><caption style="font-size:.85rem;font-weight:700;text-align:left;padding:6px 0">${sec.table.caption}</caption>
+            <tr>${sec.table.headers.map(h=>'<th>'+h+'</th>').join('')}</tr>
+            ${sec.table.rows.map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')}
+          </table>`:''}
+          <div style="text-align:right;margin-top:10px">
+            <button class="btn btn-sm ${done?'btn-gray':'btn-green'}" onclick="markRead('${sec.id}',this)">${done?'✓ Klaar gelees':'Mark as klaar gelees'}</button>
+          </div>
+        </div>
+      </div>`;
+    }).join('')}`;
+  document.getElementById('studyKeywords').innerHTML=`<div class="card"><h3 style="margin-bottom:8px">🔑 Sleutelwoorde — leer hierdie terme!</h3>
+    <div class="keyword-grid">${s.keywords.map(k=>`<div class="kw-card"><b>${esc(k.term)}</b><p>${esc(k.def)}</p></div>`).join('')}</div></div>`;
+  document.getElementById('studyMindmap').innerHTML=`<div class="mm-wrap">${mindmapSVG(s.mindmap)}</div><p class="print-note mt" style="text-align:center">💡 Klik op 'n tak om na die regte opsomming te spring.</p>`;
+  document.getElementById('studyGuide').innerHTML=`<div class="card"><h3 style="margin-bottom:10px">🗺️ Studeerplan vir ${esc(s.name)}</h3>
+    ${s.guide.map((g,i)=>{
+      const done=!!getProg().guide[i];
+      return `<div class="guide-step ${done?'done':''}">
+        <span class="g-n">${i+1}</span>
+        <div class="g-txt"><b>${g.t}</b><span>${g.d}</span></div>
+        <button class="btn btn-sm ${done?'btn-gray':'btn-green'}" onclick="toggleGuide(${i},this)">${done?'✓':''} ${done?'Klaar':'Doen dit'}</button>
+      </div>`;
+    }).join('')}
+    <div class="tip mt">🎯 Doel: voltooi al 8 stappe en skryf dan die volle toets. Mik vir 80% of meer!</div></div>`;
+}
+function toggleAcc(id){document.getElementById('acc-'+id).classList.toggle('open')}
+function markRead(id,btn){
+  const p=getProg();p.read[id]=true;p.studyCount=(p.studyCount||0)+1;saveDB();
+  const acc=document.getElementById('acc-'+id);acc.classList.add('open');
+  const box=acc.querySelector('.acc-body');
+  if(btn)btn.outerHTML='<button class="btn btn-sm btn-gray" onclick="markRead(\''+id+'\',this)">✓ Klaar gelees</button>';
+  const head=acc.querySelector('.acc-head');
+  if(head&&!head.innerHTML.includes('Gelees'))head.innerHTML=head.innerHTML+'<span class="badge-soft">✓ Gelees</span>';
+  confetti();
+  if(id==='veiligheid')setTimeout(()=>go('study'),0);
+}
+function markAllRead(){
+  const p=getProg();getActiveSubj().sections.forEach(s=>p.read[s.id]=true);p.studyCount+=getActiveSubj().sections.length;saveDB();
+  renderStudy();
+}
+function toggleGuide(i,btn){
+  const p=getProg();p.guide[i]=!p.guide[i];saveDB();renderStudy();
+}
+function studyTabs(){
+  document.querySelectorAll('#studyTabs button').forEach(b=>b.addEventListener('click',()=>{
+    document.querySelectorAll('#studyTabs button').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active');
+    const tab=b.dataset.tab;
+    document.getElementById('studySummary').classList.toggle('hidden',tab!=='summary');
+    document.getElementById('studyKeywords').classList.toggle('hidden',tab!=='keywords');
+    document.getElementById('studyMindmap').classList.toggle('hidden',tab!=='mindmap');
+    document.getElementById('studyGuide').classList.toggle('hidden',tab!=='guide');
+  }));
+}
+
+/* ---------- Mindmap SVG ---------- */
+function mindmapSVG(mm){
+  const bw=150,bh=52,gx=40,gy=34;
+  const cx=560,cy=160;
+  const branches=mm.branches;
+  const x0=cx;
+  let out=`<svg viewBox="0 0 1120 340" width="1100" height="335" style="max-width:100%">
+    <defs><marker id="mmArrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#a5b4fc"/></marker></defs>`;
+  out+=`<g class="mm-node" onclick="go('study')">
+    <rect x="${cx-105}" y="${cy-30}" width="210" height="60" rx="30" fill="#4f2ef4" stroke="#8b5cf6" stroke-width="2"/>
+    <text x="${cx}" y="${cy-4}" text-anchor="middle" fill="#fff" font-size="17" font-weight="800">⚡ ${mm.center}</text>
+    <text x="${cx}" y="${cy+16}" text-anchor="middle" fill="#c4b5fd" font-size="10">Klik 'n tak om te leer</text>
+  </g>`;
+  const cols=4,rows=Math.ceil(branches.length/cols);
+  branches.forEach((b,i)=>{
+    const col=i%cols,row=Math.floor(i/cols);
+    const x=50+col*(bw+gx), y=36+row*(bh+gy*1.6);
+    const bendX=(x+cx)/2;
+    out+=`<path d="M${x+bw/2},${y+bh/2} C${bendX},${y+bh/2} ${bendX},${cy} ${cx-105},${cy}" fill="none" stroke="#a5b4fc" stroke-width="2.5" marker-end="url(#mmArrow)"/>`;
+    out+=`<g class="mm-node" onclick="goToSection('${b.target}')">
+      <rect x="${x}" y="${y}" width="${bw}" height="${bh}" rx="14" fill="#eef0ff" stroke="#8b5cf6" stroke-width="1.6"/>
+      <text x="${x+bw/2}" y="${y+20}" text-anchor="middle" fill="#4c1d95" font-size="12" font-weight="700">${b.label}</text>
+      <text x="${x+bw/2}" y="${y+38}" text-anchor="middle" fill="#8b5cf6" font-size="8.5">${b.children.join(' • ')}</text>
+    </g>`;
+  });
+  out+=`</svg>`;
+  return out;
+}
+function goToSection(id){
+  go('study');
+  setTimeout(()=>{
+    document.querySelectorAll('#studyTabs button').forEach(b=>{b.classList.toggle('active',b.dataset.tab==='summary')});
+    document.getElementById('studySummary').classList.remove('hidden');
+    document.getElementById('studyKeywords').classList.add('hidden');
+    document.getElementById('studyMindmap').classList.add('hidden');
+    document.getElementById('studyGuide').classList.add('hidden');
+    const acc=document.getElementById('acc-'+id);
+    if(acc){acc.classList.add('open');acc.scrollIntoView({behavior:'smooth',block:'center'})}
+  },50);
+}
+/* ================= FLITSKAARTE ================= */
+let FC={order:[],idx:0,flipped:false};
+function fcSession(){
+  const s=getActiveSubj(),p=getProg();
+  const cards=s.flashcards.map((c,i)=>({i,box:p.flash[i]?p.flash[i].box:1}));
+  cards.sort((a,b)=>a.box-b.box);
+  return cards;
+}
+function renderFlashcards(){
+  const s=getActiveSubj(),p=getProg();
+  if(!FC.order.length||FC.order[0].subj!==DB.activeSubject){FC.order=fcSession();FC.idx=0;FC.flipped=false;FC.order.forEach(c=>c.subj=DB.activeSubject)}
+  const stats=[0,0,0,0];
+  Object.values(p.flash).forEach(f=>{stats[f.box-1]=(stats[f.box-1]||0)+1});
+  document.getElementById('fcStats').innerHTML=[
+    {ico:'🆕',n:s.flashcards.length,l:'Kaarte'},
+    {ico:'📦',n:stats[0]||0,l:'Boks 1 (nuut)'},
+    {ico:'📦',n:(stats[1]||0)+(stats[2]||0),l:'Boks 2–3'},
+    {ico:'🏆',n:stats[3]||0,l:'Boks 4 (meester)'}
+  ].map(x=>`<div class="counter"><span class="c-ico">${x.ico}</span><div><div class="c-n">${x.n}</div><div class="c-l">${x.l}</div></div></div>`).join('');
+  const total=FC.order.length;
+  const card=FC.order[FC.idx];
+  const progress=total?Math.round(100*FC.idx/total):100;
+  document.getElementById('fcBar').style.width=progress+'%';
+  document.getElementById('fcCount').textContent=(FC.idx+1)+' / '+total;
+  const box=p.flash[card.i]?p.flash[card.i].box:1;
+  document.getElementById('fcBox').textContent='Boks '+box;
+  const fc=s.flashcards[card.i];
+  document.getElementById('fcQ').textContent=fc.q;
+  document.getElementById('fcA').textContent=fc.a;
+  document.getElementById('fcCard').classList.toggle('flipped',FC.flipped);
+  document.getElementById('fcCompleteBox').style.display=FC.idx>=total&&total>0?'block':'none';
+  if(FC.idx>=total){
+    const m=Object.values(p.flash).filter(f=>f.box>=3).length;
+    document.getElementById('fcCompleteMsg').textContent='Jy het deur al '+total+' kaarte gegaan. '+m+' is al in boks 3 of hoër. Herhaal die res tot jy hulle almal ken!';
+  }
+}
+function fcFlip(){if(FC.order.length&&FC.idx<FC.order.length){FC.flipped=!FC.flipped;renderFlashcards()}}
+function fcRate(ok){
+  const p=getProg();const card=FC.order[FC.idx];
+  if(!card)return;
+  const cur=p.flash[card.i]||{box:1,seen:0,ok:0};
+  cur.seen++;
+  if(ok){cur.ok++;cur.box=Math.min(4,(cur.box||1)+1)}
+  else cur.box=1;
+  p.flash[card.i]=cur;
+  saveDB();
+  FC.flipped=false;FC.idx++;
+  renderFlashcards();
+}
+function fcNext(){if(FC.idx<FC.order.length-1){FC.idx++;FC.flipped=false;renderFlashcards()}}
+function fcPrev(){if(FC.idx>0){FC.idx--;FC.flipped=false;renderFlashcards()}}
+function fcShuffle(){FC.order=shuffle(fcSession());FC.idx=0;FC.flipped=false;renderFlashcards()}
+function fcRestart(){FC.order=fcSession();FC.idx=0;FC.flipped=false;renderFlashcards()}
+/* ================= VRAAG WERGEWER ================= */
+function questionHTML(q){
+  const typeChip={mc:'🔵 Vasvra',tf:'⚪ Waar/Vals',fill:'✏️ Vul in',complete:'🧩 Voltooi',match:'🔗 Pas kolom',label:'🏷️ Benoem',build:'🔨 Bou en benoem'};
+  const col=CONCEPTS[q.concept]?CONCEPTS[q.concept].color:'#5b3df5';
+  let h=`<div class="q-box"><span class="q-type-chip" style="background:${col}">${typeChip[q.type]||q.type}</span>
+  <div class="q-text">${esc(q.q)}</div>`;
+  if(q.sub)h+=`<div class="q-sub">${esc(q.sub)}</div>`;
+  h+=`<div id="qBody"></div><div class="feedback-box" id="qFb"></div></div>`;
+  return h;
+}
+function feedback(fb,ok,msg){
+  fb.className='feedback-box show '+(ok?'good':'bad');
+  fb.innerHTML=(ok?'✅ ':'❌ ')+msg;
+  sfx(ok?'good':'bad');
+}
+function setupQuestionDOM(container,q,onAnswer){
+  const body=container.querySelector('#qBody');
+  const fb=container.querySelector('#qFb');
+  if(q.type==='mc'&&q.multi)return setupMulti(body,fb,q,onAnswer);
+  if(q.type==='mc'||q.type==='fill'||q.type==='complete')return setupSingle(body,fb,q,onAnswer);
+  if(q.type==='tf')return setupTF(body,fb,q,onAnswer);
+  if(q.type==='match')return setupMatch(body,fb,q,onAnswer);
+  if(q.type==='label')return setupLabel(body,fb,q,onAnswer);
+  if(q.type==='build')return setupBuild(body,fb,q,onAnswer);
+}
+function setupSingle(body,fb,q,onAnswer){
+  const opts=q.options.map((o,i)=>`<button class="opt" data-i="${i}"><span>${esc(o)}</span><span class="mark"></span></button>`).join('');
+  body.innerHTML=opts+`<button class="btn btn-primary btn-block mt" id="qDone" disabled>Klaar ▶</button>`;
+  let sel=null;
+  body.querySelectorAll('.opt').forEach(b=>b.addEventListener('click',()=>{
+    body.querySelectorAll('.opt').forEach(x=>x.classList.remove('selected'));
+    b.classList.add('selected');sel=parseInt(b.dataset.i);
+    body.querySelector('#qDone').disabled=false;
+  }));
+  body.querySelector('#qDone').addEventListener('click',()=>{
+    if(sel===null)return;
+    const isWord=(q.type==='fill'||q.type==='complete');
+    const ok=isWord?q.options[sel]===q.answer:sel===q.answer;
+    body.querySelectorAll('.opt').forEach(x=>{
+      const i=parseInt(x.dataset.i);
+      const isAns=isWord?q.options[i]===q.answer:i===q.answer;
+      if(isAns)x.classList.add('correct');
+      if(i===sel&&!ok)x.classList.add('wrong');
+    });
+    body.querySelector('#qDone').disabled=true;
+    feedback(fb,ok,q.explain||'Reg so!');
+    q.answer=isWord?q.options[sel]:sel;
+    onAnswer(ok);
+  });
+}
+function setupTF(body,fb,q,onAnswer){
+  body.innerHTML=`<button class="opt" data-v="true"><span>✅ Waar</span><span class="mark"></span></button>
+    <button class="opt" data-v="false"><span>❌ Vals</span><span class="mark"></span></button>
+    <button class="btn btn-primary btn-block mt" id="qDone" disabled>Klaar ▶</button>`;
+  let sel=null;
+  body.querySelectorAll('.opt').forEach(b=>b.addEventListener('click',()=>{
+    body.querySelectorAll('.opt').forEach(x=>x.classList.remove('selected'));
+    b.classList.add('selected');sel=b.dataset.v==='true';
+    body.querySelector('#qDone').disabled=false;
+  }));
+  body.querySelector('#qDone').addEventListener('click',()=>{
+    if(sel===null)return;
+    const ok=sel===q.answer;
+    body.querySelectorAll('.opt').forEach(x=>{
+      const v=x.dataset.v==='true';
+      if(v===q.answer)x.classList.add('correct');
+      if(v===sel&&!ok)x.classList.add('wrong');
+    });
+    feedback(fb,ok,q.explain||'Reg so!');
+    q.answer=sel;
+    onAnswer(ok);
+  });
+}
+function setupMulti(body,fb,q,onAnswer){
+  body.innerHTML=q.options.map((o,i)=>`<button class="chip-opt" data-i="${i}">${esc(o)}</button>`).join('')+
+    `<div class="mt"><button class="btn btn-primary" id="qDone">Klaar ▶</button></div>`;
+  const picked=new Set();
+  body.querySelectorAll('.chip-opt').forEach(b=>b.addEventListener('click',()=>{
+    const i=parseInt(b.dataset.i);
+    if(picked.has(i)){picked.delete(i);b.classList.remove('selected')}
+    else{picked.add(i);b.classList.add('selected')}
+  }));
+  body.querySelector('#qDone').addEventListener('click',()=>{
+    const mine=picked.size?q.options.filter((_,i)=>picked.has(i)):[];
+    const ok=JSON.stringify(mine.slice().sort())===JSON.stringify(q.answer.slice().sort());
+    body.querySelectorAll('.chip-opt').forEach(b=>{
+      const o=q.options[parseInt(b.dataset.i)];
+      if(q.answer.includes(o))b.classList.add('correct');
+      else if(picked.has(parseInt(b.dataset.i)))b.classList.add('wrong');
+      b.classList.add('used');
+    });
+    feedback(fb,ok,q.explain||'Kies al die regte opsies.');
+    q.answer=mine;
+    onAnswer(ok);
+  });
+}
+function setupMatch(body,fb,q,onAnswer){
+  body.innerHTML=`<div class="match-grid"><div class="match-col" id="mLeft"></div><div class="match-col" id="mRight"></div></div>
+    <div class="mt"><button class="btn btn-primary" id="qDone" disabled>Klaar ▶</button></div>`;
+  const left=q.left,right=q.right;
+  const lCol=body.querySelector('#mLeft'),rCol=body.querySelector('#mRight');
+  let selL=null;
+  const pairs=[];
+  left.forEach((l,i)=>{
+    const el=document.createElement('div');el.className='match-item';el.dataset.i=i;
+    el.innerHTML=`<span class="letter">${String.fromCharCode(65+i)}</span>${esc(l)}`;
+    el.addEventListener('click',()=>{
+      if(pairs.some(p=>p.li===i))return;
+      lCol.querySelectorAll('.match-item').forEach(x=>x.classList.remove('sel'));
+      el.classList.add('sel');selL=i;
+    });
+    lCol.appendChild(el);
+  });
+  right.forEach((r,i)=>{
+    const el=document.createElement('div');el.className='match-item';el.dataset.i=i;
+    el.innerHTML=esc(r);
+    el.addEventListener('click',()=>{
+      if(pairs.some(p=>p.ri===i)||selL===null)return;
+      pairs.push({li:selL,ri:i});
+      lCol.querySelectorAll('.match-item').forEach(x=>x.classList.remove('sel'));
+      rCol.querySelectorAll('.match-item')[i].classList.add('ok');
+      lCol.querySelectorAll('.match-item')[selL].classList.add('ok');
+      selL=null;
+      if(pairs.length===left.length)body.querySelector('#qDone').disabled=false;
+    });
+    rCol.appendChild(el);
+  });
+  body.querySelector('#qDone').addEventListener('click',()=>{
+    const ok=pairs.every(p=>q.pairs[p.li][1]===right[p.ri]);
+    pairs.forEach(p=>{
+      const good=q.pairs[p.li][1]===right[p.ri];
+      if(!good){lCol.querySelectorAll('.match-item')[p.li].classList.add('bad');rCol.querySelectorAll('.match-item')[p.ri].classList.add('bad')}
+    });
+    feedback(fb,ok,q.explain);
+    q.answer=pairs.slice();
+    onAnswer(ok);
+  });
+}
+/* ---------- Diagram SVG's ---------- */
+function diagramSVG(key){
+  if(key==='circuit1'){
+    return `<svg viewBox="0 0 420 300" width="560" height="400">
+      <rect x="20" y="20" width="380" height="260" rx="18" fill="#1e293b"/>
+      <path d="M70,70 H350 V230 H70 Z" fill="none" stroke="#f59e0b" stroke-width="6" stroke-linecap="round"/>
+      <g transform="translate(70,150)">
+        <line x1="-6" y1="-34" x2="-6" y2="34" stroke="#f59e0b" stroke-width="5"/>
+        <line x1="6" y1="-26" x2="6" y2="42" stroke="#f59e0b" stroke-width="5"/>
+        <text x="30" y="-6" fill="#fff" font-size="13">+</text>
+        <text x="30" y="22" fill="#fff" font-size="13">−</text>
+      </g>
+      <g transform="translate(350,150)">
+        <circle r="30" fill="none" stroke="#fde047" stroke-width="5"/>
+        <line x1="-18" y1="-18" x2="18" y2="18" stroke="#fde047" stroke-width="5"/>
+        <line x1="-18" y1="18" x2="18" y2="-18" stroke="#fde047" stroke-width="5"/>
+      </g>
+      <g transform="translate(210,70)">
+        <line x1="-38" y1="0" x2="38" y2="0" stroke="#f59e0b" stroke-width="6"/>
+        <line x1="38" y1="0" x2="54" y2="-14" stroke="#f59e0b" stroke-width="6"/>
+        <circle cx="54" cy="-14" r="4" fill="#f59e0b"/>
+      </g>
+      <text x="30" y="262" fill="#94a3b8" font-size="11">Geslote stroombaan: sel → drade → skakelaar → gloeilamp</text>
+      ${labelTargets([{id:'l1',x:70,y:150,r:26},{id:'l2',x:350,y:150,r:26},{id:'l3',x:210,y:70,r:26},{id:'l4',x:210,y:240,r:22}])}
+    </svg>`;
+  }
+  return `<svg viewBox="0 0 460 200" width="620" height="270">
+    <rect x="10" y="10" width="440" height="180" rx="18" fill="#1e293b"/>
+    <g transform="translate(80,95)"><text font-size="52" text-anchor="middle">💡</text></g>
+    <g transform="translate(230,95)"><text font-size="52" text-anchor="middle">🔔</text></g>
+    <g transform="translate(380,95)"><text font-size="52" text-anchor="middle">⚙️</text></g>
+    <g transform="translate(80,158)"><text fill="#fde047" font-size="12" text-anchor="middle" font-weight="700">→ Ligenergie</text></g>
+    <g transform="translate(230,158)"><text fill="#fde047" font-size="12" text-anchor="middle" font-weight="700">→ Klankenergie</text></g>
+    <g transform="translate(380,158)"><text fill="#fde047" font-size="12" text-anchor="middle" font-weight="700">→ Bewegingsenergie</text></g>
+    ${labelTargets([{id:'l1',x:80,y:95,r:26},{id:'l2',x:230,y:95,r:26},{id:'l3',x:380,y:95,r:26}])}
+  </svg>`;
+}
+function labelTargets(slots){
+  return slots.map((s,i)=>{
+    const num=slots.indexOf(s)+1;
+    return `<g>
+      <circle cx="${s.x}" cy="${s.y}" r="16" fill="#fff" stroke="#f43f5e" stroke-width="3"/>
+      <text x="${s.x}" y="${s.y+5}" text-anchor="middle" fill="#be123c" font-size="14" font-weight="800">${i+1}</text>
+    </g>`;
+  }).join('');
+}
+function setupLabel(body,fb,q,onAnswer){
+  body.innerHTML=`<div class="diagram-wrap">${diagramSVG(q.diagram)}</div>
+    <div id="lblPalette" class="lbl-palette"></div>
+    <div class="mt" id="lblStatus"></div>
+    <button class="btn btn-primary btn-block mt" id="qDone" disabled>Klaar ▶</button>`;
+  const assigned={};
+  let active=null;
+  const slotNames={};q.slots.forEach(s=>slotNames[s.id]=s.name);
+  const pal=body.querySelector('#lblPalette');
+  q.names.forEach(n=>{
+    const c=document.createElement('button');c.className='lbl-chip';c.textContent=n;
+    c.addEventListener('click',()=>{
+      pal.querySelectorAll('.lbl-chip').forEach(x=>x.classList.remove('sel'));
+      c.classList.add('sel');
+      active=n;
+      if(assigned[n]){delete assigned[assigned[n]];updateStatus();assigned[n]=null;delete assigned[n]}
+      updateStatus();
+    });
+    pal.appendChild(c);
+  });
+  const status=body.querySelector('#lblStatus');
+  function updateStatus(){
+    status.innerHTML=q.slots.map((s,i)=>{
+      const val=Object.keys(assigned).find(k=>assigned[k]===s.id);
+      return `<span class="lbl-slot ${val?'filled':''}" style="margin-right:12px">${i+1}. ${val?esc(val):'— klik nommer en kies naam'}</span>`;
+    }).join('');
+    body.querySelectorAll('.lbl-chip').forEach(c=>{c.classList.toggle('used',!!assigned[c.textContent]&&assigned[c.textContent]!==undefined)});
+    const allFilled=Object.keys(assigned).length===q.slots.length;
+    body.querySelector('#qDone').disabled=!allFilled;
+  }
+  body.querySelectorAll('.diagram-wrap circle').forEach((c,i)=>{
+    c.style.cursor='pointer';
+    c.addEventListener('click',()=>{
+      const slot=q.slots[i];
+      if(active&&!Object.values(assigned).includes(slot.id)){
+        assigned[active]=slot.id;updateStatus();
+      }
+    });
+  });
+  updateStatus();
+  body.querySelector('#qDone').addEventListener('click',()=>{
+    const ok=q.slots.every(s=>assigned[slotNames[s.id]]===s.name);
+    feedback(fb,ok,q.explain);
+    q.answer=assigned;
+    onAnswer(ok);
+  });
+}
+/* --- Vervangde (korrekte) label-funksies --- */
+function labelTargets(slots){
+  return slots.map((s,i)=>{
+    return `<g><circle class="tgt" cx="${s.x}" cy="${s.y}" r="16" fill="#fff" stroke="#f43f5e" stroke-width="3" style="cursor:pointer"/>
+      <text x="${s.x}" y="${s.y+5}" text-anchor="middle" fill="#be123c" font-size="14" font-weight="800">${i+1}</text></g>`;
+  }).join('');
+}
+function setupLabel(body,fb,q,onAnswer){
+  body.innerHTML=`<div class="diagram-wrap">${diagramSVG(q.diagram)}</div>
+    <div id="lblPalette" class="lbl-palette"></div>
+    <div class="mt" id="lblStatus"></div>
+    <button class="btn btn-primary btn-block mt" id="qDone" disabled>Klaar ▶</button>`;
+  const assigned={};
+  let active=null;
+  const slotNames={};q.slots.forEach(s=>slotNames[s.id]=s.name);
+  const pal=body.querySelector('#lblPalette');
+  q.names.forEach(n=>{
+    const c=document.createElement('button');c.className='lbl-chip';c.textContent=n;
+    c.addEventListener('click',()=>{
+      if(assigned[n]){delete assigned[n];updateStatus();return}
+      pal.querySelectorAll('.lbl-chip').forEach(x=>x.classList.remove('sel'));
+      c.classList.add('sel');active=n;updateStatus();
+    });
+    pal.appendChild(c);
+  });
+  const status=body.querySelector('#lblStatus');
+  function updateStatus(){
+    status.innerHTML=q.slots.map((s,i)=>{
+      const val=Object.keys(assigned).find(k=>assigned[k]===s.id);
+      return `<span class="lbl-slot ${val?'filled':''}" style="margin-right:12px">${i+1}. ${val?esc(val):'— klik nommer, dan naam'}</span>`;
+    }).join('');
+    pal.querySelectorAll('.lbl-chip').forEach(c=>c.classList.toggle('used',!!assigned[c.textContent]));
+    const allFilled=Object.keys(assigned).length===q.slots.length;
+    body.querySelector('#qDone').disabled=!allFilled;
+  }
+  body.querySelectorAll('.diagram-wrap circle.tgt').forEach((c,i)=>{
+    c.addEventListener('click',()=>{
+      const slot=q.slots[i];
+      if(active&&!Object.values(assigned).includes(slot.id)){
+        assigned[active]=slot.id;updateStatus();
+      }
+    });
+  });
+  updateStatus();
+  body.querySelector('#qDone').addEventListener('click',()=>{
+    const ok=q.slots.every(s=>assigned[slotNames[s.id]]===s.name);
+    feedback(fb,ok,q.explain);
+    q.answer=assigned;
+    onAnswer(ok);
+  });
+}
+/* ---------- Bou stroombaan (build) ---------- */
+function buildSVG(slots){
+  const posMap={links:{x:70,y:130},bo:{x:210,y:45},regs:{x:350,y:130},onder:{x:210,y:215}};
+  let s=`<svg viewBox="0 0 420 260" width="560" height="346">
+    <rect x="20" y="20" width="380" height="220" rx="18" fill="#1e293b"/>`;
+  slots.forEach(sl=>{
+    const p=posMap[sl.pos]||{x:210,y:130};
+    s+=`<rect class="cb-slot" data-slot="${sl.id}" x="${p.x-46}" y="${p.y-36}" width="92" height="72" rx="10" fill="rgba(255,255,255,.07)" stroke="#64748b" stroke-dasharray="5 4" stroke-width="2"/>
+      <text x="${p.x}" y="${p.y-44}" text-anchor="middle" fill="#94a3b8" font-size="11">${sl.pos.toUpperCase()}</text>`;
+  });
+  s+=`<text x="210" y="252" text-anchor="middle" fill="#94a3b8" font-size="10">⏻ Die skakelaar beheer die stroom; die uitsettoestel verander die energie.</text></svg>`;
+  return s;
+}
+function setupBuild(body,fb,q,onAnswer){
+  body.innerHTML=`<div class="cb-wrap">
+    <div class="cb-board">${buildSVG(q.slots)}<div class="cb-status not" id="cbStatus">⬇️ Sleep komponente van regs na die regte plek</div></div>
+    <div class="cb-palette"><h4>🧰 Komponente</h4><div id="cbPieces"></div>
+      <button class="btn btn-primary btn-block mt" id="qDone" disabled>Klaar ▶</button></div>
+  </div>`;
+  const piecesDiv=body.querySelector('#cbPieces');
+  const placed={};
+  q.pieces.forEach(p=>{
+    const el=document.createElement('div');el.className='cb-piece';el.draggable=true;el.dataset.name=p.name;el.dataset.slot=p.slot;
+    el.innerHTML=`<span class="pi">${p.ico}</span>${p.name}`;
+    el.addEventListener('dragstart',e=>{e.dataTransfer.setData('text/plain',p.slot)});
+    piecesDiv.appendChild(el);
+  });
+  const status=body.querySelector('#cbStatus');
+  const svg=body.querySelector('.cb-board svg');
+  svg.querySelectorAll('.cb-slot').forEach(rect=>{
+    rect.addEventListener('dragover',e=>e.preventDefault());
+    rect.addEventListener('drop',e=>{
+      e.preventDefault();
+      const slotId=rect.dataset.slot;
+      const piece=q.pieces.find(p=>p.slot===e.dataTransfer.getData('text/plain'));
+      if(!piece||placed[slotId])return;
+      placed[slotId]=piece.name;
+      rect.classList.add('filled');
+      rect.innerHTML='';
+      const p=rect.getAttribute('x')&&0;
+      const x=parseFloat(rect.getAttribute('x'))+46,y=parseFloat(rect.getAttribute('y'))+30;
+      const g=document.createElementNS('http://www.w3.org/2000/svg','g');
+      g.setAttribute('transform',`translate(${x},${y})`);
+      const t=document.createElementNS('http://www.w3.org/2000/svg','text');
+      t.setAttribute('text-anchor','middle');t.setAttribute('font-size','34');t.textContent=q.pieces.find(x=>x.slot===slotId).ico;
+      g.appendChild(t);
+      svg.appendChild(g);
+      const el=piecesDiv.querySelector(`[data-slot="${piece.slot}"]`);
+      if(el)el.classList.add('used');
+      const correct=Object.keys(placed).every(s=>placed[s]===q.slots.find(x=>x.id===s).name);
+      status.textContent=Object.keys(placed).length===q.slots.length?(correct?'🎉 Die stroombaan werk! ':'⚠️ Kontroleer die komponente')+` (${Object.keys(placed).length}/${q.slots.length})`:`⬇️ ${Object.keys(placed).length}/${q.slots.length} komponente geplaas`;
+      status.className='cb-status '+(correct?'lit':'not');
+      if(Object.keys(placed).length===q.slots.length)body.querySelector('#qDone').disabled=false;
+    });
+  });
+  body.querySelector('#qDone').addEventListener('click',()=>{
+    const ok=Object.keys(placed).every(s=>placed[s]===q.slots.find(x=>x.id===s).name);
+    feedback(fb,ok,q.explain);
+    q.answer=placed;
+    onAnswer(ok);
+  });
+}
+/* ================= OEFEN (PRACTICE) ================= */
+const PRACTICE_TYPES=[
+  {id:'mixed',ico:'🎲',name:'Gemengde oefening',d:'Al die vraagsoorte deurmekaar',types:['mc','tf','fill','complete','match']},
+  {id:'quiz',ico:'🔵',name:'Vasvra',d:'Meerkeuse-vrae oor al die konsepte',types:['mc']},
+  {id:'tf',ico:'⚪',name:'Waar of Vals',d:'Besluit of die stelling waar of vals is',types:['tf']},
+  {id:'fill',ico:'✏️',name:'Vul in',d:'Kies die regte woord om die sin te voltooi',types:['fill','complete']},
+  {id:'match',ico:'🔗',name:'Pas kolom',d:'Koppel die linkerkolom aan die regterkolom',types:['match']},
+  {id:'label',ico:'🏷️',name:'Benoem komponente',d:'Benoem die stroombaandiagram',types:['label']},
+  {id:'build',ico:'🔨',name:'Bou stroombaan',d:'Sleep komponente op die regte plek',types:['build']}
+];
+let PR={qs:[],idx:0,score:0,total:0,type:''};
+function renderPracticeMenu(){
+  const focusChips=Object.entries(CONCEPTS).map(([id,c])=>
+    `<button class="chip-opt ${practiceFocus===id?'selected':''}" onclick="togglePracticeFocus('${id}')">${c.ico} ${c.name}</button>`).join('');
+  document.getElementById('practiceMenu').innerHTML=`
+    <div class="card mb"><h4 style="margin-bottom:8px">🎯 Fokus op 'n konsep (opsioneel)</h4>
+      <div style="display:flex;flex-wrap:wrap;gap:6px"><button class="chip-opt ${practiceFocus===null?'selected':''}" onclick="togglePracticeFocus(null)">🌟 Alles</button>${focusChips}</div>
+    </div>
+    ${PRACTICE_TYPES.map(t=>`
+      <div class="tile" onclick="startPractice('${t.id}')">
+        <span class="t-ico">${t.ico}</span>
+        <h3>${t.name}</h3><p>${t.d}</p>
+        <span class="chip">${t.types.length} vraagsoort${t.types.length>1?'e':''}</span>
+      </div>`).join('')}`;
+}
+function togglePracticeFocus(id){
+  practiceFocus=practiceFocus===id?null:id;
+  renderPracticeMenu();
+}
+function startPractice(id){
+  const t=PRACTICE_TYPES.find(x=>x.id===id);
+  let pool=qPool().filter(q=>t.types.includes(q.type));
+  if(practiceFocus)pool=pool.filter(q=>q.concept===practiceFocus);
+  if(!pool.length){modal('<h3>😅 Nie beskikbaar nie</h3><p>Hierdie vak het nie hierdie vraagsoort nie. Kies \'n ander een.</p><button class="btn btn-primary btn-block mt" onclick="closeModal()">OK</button>');return}
+  const n=8;
+  PR={qs:[],idx:0,score:0,total:n,type:id};
+  for(let i=0;i<n;i++)PR.qs.push(makeQ(pool[i%pool.length]));
+  PR.qs=shuffle(PR.qs);
+  document.getElementById('practiceMenu').classList.add('hidden');
+  document.getElementById('practiceRun').classList.remove('hidden');
+  renderPracticeQ();
+}
+function exitPractice(){document.getElementById('practiceMenu').classList.remove('hidden');document.getElementById('practiceRun').classList.add('hidden');go('practice')}
+function renderPracticeQ(){
+  const q=PR.qs[PR.idx];
+  document.getElementById('prMeta').innerHTML=`${PR.type==='mixed'?'🎲 Gemengd':PRACTICE_TYPES.find(t=>t.id===PR.type)?.name||''} — Vraag ${PR.idx+1}/${PR.total} • Punte: ${PR.score}`;
+  document.getElementById('prBar').style.width=Math.round(100*PR.idx/PR.total)+'%';
+  const box=document.getElementById('prBox');
+  box.innerHTML=questionHTML(q)+`<div style="text-align:center;margin-top:14px" id="prNextWrap"></div>`;
+  setupQuestionDOM(box,q,ok=>{
+    PR.score+=ok?1:0;
+    recordConcept(q.concept,ok);
+    document.getElementById('prMeta').innerHTML=`${PRACTICE_TYPES.find(t=>t.id===PR.type)?.name||''} — Vraag ${PR.idx+1}/${PR.total} • Punte: ${PR.score}`;
+    const wrap=document.getElementById('prNextWrap');
+    wrap.innerHTML=`<button class="btn btn-primary btn-lg" onclick="nextPracticeQ()">${PR.idx===PR.total-1?'Sien uitslag 🏁':'Volgende vraag ▶'}</button>`;
+  });
+}
+function nextPracticeQ(){
+  PR.idx++;
+  if(PR.idx>=PR.total){finishPractice();return}
+  renderPracticeQ();
+}
+function finishPractice(){
+  const p=getProg();p.exercises=(p.exercises||0)+1;saveDB();
+  const pct=Math.round(100*PR.score/PR.total);
+  const msg=pct>=80?'Uitstekend! Jy ken hierdie werk!':'Goeie poging — lees die opsommings en probeer weer!';
+  if(pct>=80){confetti();sfx('win')}
+  document.getElementById('prBox').innerHTML=`<div class="result-banner" style="background:linear-gradient(120deg,${pct>=80?'#16a34a,#22c55e':pct>=50?'#d97706,#f59e0b':'#dc2626,#ef4444'})">
+    <div class="big">${PR.score}/${PR.total}</div>
+    <div style="font-size:1.15rem;font-weight:700">${pct}%</div>
+    <div style="margin-top:6px">${msg}</div></div>
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+      <button class="btn btn-primary" onclick="startPractice('${PR.type}')">🔄 Oefen weer</button>
+      <button class="btn btn-gray" onclick="exitPractice()">← Kieslys</button>
+    </div>`;
+  document.getElementById('prBar').style.width='100%';
+}
+/* ================= PUZZLES ================= */
+function renderPuzzleMenu(){
+  const done=getProg().puzzles;
+  const items=[
+    {id:'jigsaw',ico:'🧩',name:'Legkaart',d:'Stel die stroombaan-prentjie weer aanmekaar'},
+    {id:'wordsearch',ico:'🔎',name:'Woordsoek',d:'Soek die stroombaan-woorde in die blok'},
+    {id:'memory',ico:'🃏',name:'Geheue-pare',d:'Draai kaarte om en pas term by definisie'},
+    {id:'lab',ico:'🔬',name:'Stroombaan-laboratorium',d:'Bou jou eie stroombaan en laat hom werk'},
+    {id:'labelp',ico:'🏷️',name:'Benoem-uitdaging',d:'Benoem al die komponente van die diagram'}
+  ];
+  document.getElementById('puzzleMenu').innerHTML=items.map(it=>`
+    <div class="tile" onclick="startPuzzle('${it.id}')">
+      <span class="t-ico">${it.ico}</span>
+      <h3>${it.name}</h3><p>${it.d}</p>
+      <span class="chip">${done[it.id]?'✅ Voltooi':'🏅 Speel'}</span>
+    </div>`).join('');
+}
+function startPuzzle(id){
+  document.getElementById('puzzleMenu').classList.add('hidden');
+  document.getElementById('puzzleRun').classList.remove('hidden');
+  document.getElementById('pzMeta').textContent='';
+  const box=document.getElementById('pzBox');
+  if(id==='jigsaw')jigsawStart(box);
+  if(id==='wordsearch')wsStart(box);
+  if(id==='memory')memStart(box);
+  if(id==='lab')labStart(box);
+  if(id==='labelp')labelPStart(box);
+}
+function exitPuzzle(){document.getElementById('puzzleMenu').classList.remove('hidden');document.getElementById('puzzleRun').classList.add('hidden');document.getElementById('pzBox').innerHTML='';go('puzzles')}
+function puzzleDone(id){
+  const p=getProg();p.puzzles[id]=true;saveDB();
+  confetti();sfx('win');
+  document.getElementById('pzMeta').innerHTML='<span class="badge-soft" style="background:#dcfce7;color:#166534">✅ Puzzle voltooi — dit is aangeteken!</span>';
+}
+/* ---------- Legkaart ---------- */
+function jigsawDraw(cv){
+  const ctx=cv.getContext('2d');
+  const W=cv.width,H=cv.height;
+  const g=ctx.createLinearGradient(0,0,W,H);
+  g.addColorStop(0,'#4f2ef4');g.addColorStop(1,'#d946ef');
+  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  ctx.fillStyle='#fff';ctx.font='bold 34px Segoe UI';ctx.textAlign='center';
+  ctx.fillText('⚡ Elektriese Stroombaan',W/2,46);
+  ctx.strokeStyle='#fde047';ctx.lineWidth=6;ctx.lineCap='round';
+  ctx.beginPath();ctx.roundRect(60,90,W-120,H-160,14);ctx.stroke();
+  // sel
+  ctx.fillStyle='#fff';ctx.font='30px Segoe UI';
+  ctx.fillText('🔋',110,160);
+  ctx.fillText('💡',W-110,160);
+  ctx.fillText('⏻',W/2,110);
+  ctx.fillText('⚙️',W/2,H-80);
+  ctx.font='16px Segoe UI';ctx.fillStyle='#fde047';
+  ctx.fillText('Geslote lus = stroom vloei',W/2,H-30);
+}
+function jigsawStart(box){
+  const cols=3,rows=2;
+  const PW=240,PH=170;
+  const master=document.createElement('canvas');master.width=cols*PW;master.height=rows*PH;
+  jigsawDraw(master);
+  const pieces=[];
+  for(let r=0;r<rows;r++)for(let c=0;c<cols;c++)pieces.push({r,c,placed:false});
+  const order=shuffle(pieces.map((p,i)=>({...p,i})));
+  let sel=null;
+  box.innerHTML=`<p style="text-align:center;font-weight:700;margin-bottom:10px">🧩 Klik 'n stuk, dan klik 'n blokkie om dit te plaas. <span id="jigCount"></span></p>
+    <div class="jig-tray" id="jigTray" style="grid-template-columns:repeat(${cols},100px)"></div>
+    <div class="jig-grid" id="jigGrid" style="grid-template-columns:repeat(${cols},${Math.min(130,420/cols)}px)">
+      ${pieces.map((p,i)=>`<div class="jig-cell" data-cell="${i}" style="width:${Math.min(130,420/cols)}px;height:${Math.min(92,420/cols*PH/PW)}px"></div>`).join('')}
+    </div>
+    <div style="text-align:center;margin-top:12px"><button class="btn btn-outline btn-sm" onclick="exitPuzzle()">Terug</button></div>`;
+  const tray=box.querySelector('#jigTray');
+  const grid=box.querySelector('#jigGrid');
+  const placedCount=box.querySelector('#jigCount');
+  function drawPieceInto(cv,piece){
+    const c=cv.getContext('2d');
+    c.drawImage(master,piece.c*PW,piece.r*PH,PW,PH,0,0,cv.width,cv.height);
+  }
+  order.forEach(p=>{
+    const cv=document.createElement('canvas');cv.width=100;cv.height=Math.round(100*PH/PW);cv.className='jig-piece';cv.dataset.i=p.i;
+    drawPieceInto(cv,p);
+    cv.addEventListener('click',()=>{
+      tray.querySelectorAll('canvas').forEach(x=>x.classList.remove('sel'));
+      cv.classList.add('sel');sel=p.i;
+    });
+    tray.appendChild(cv);
+  });
+  const cells=[...grid.querySelectorAll('.jig-cell')];
+  cells.forEach(cell=>{
+    cell.addEventListener('click',()=>{
+      if(sel===null||cell.dataset.filled)return;
+      const p=order.find(x=>x.i===sel);
+      const cv=document.createElement('canvas');
+      cv.width=cell.clientWidth;cv.height=cell.clientHeight;
+      cv.style.width='100%';cv.style.height='100%';
+      drawPieceInto(cv,p);
+      cell.appendChild(cv);cell.dataset.filled='1';cell.classList.add('placed');
+      tray.querySelector(`[data-i="${sel}"]`).style.visibility='hidden';
+      const left=pieces.length-Object.values(cells).filter(c=>c.dataset.filled).length;
+      placedCount.textContent=left?`${pieces.length-left}/${pieces.length} geplaas`:'';
+      sel=null;
+      if(left===0){puzzleDone('jigsaw');box.insertAdjacentHTML('beforeend','<div style="text-align:center;margin-top:12px"><b style="color:#16a34a">🎉 Die stroombaan is reg!</b></div>')}
+    });
+  });
+}
+/* ---------- Woordsoek ---------- */
+const WS_WORDS=['SEL','BATTERY','GLOEILAMP','GONSER','MOTOR','SKAKELAAR','GELEIER','ISOLEERDER','KOPER','PLASTIEK','RUBBER','DRAAD','STROOM','ENERGIE','KRAGLYN','VEILIG'];
+const WS_SIZE=14;
+function wsStart(box){
+  const words=shuffle(WS_WORDS.slice()).slice(0,8);
+  const grid=Array.from({length:WS_SIZE},()=>Array(WS_SIZE).fill(''));
+  const dirs=[[0,1],[1,0],[1,1],[-1,1]];
+  const placed=words.slice().sort((a,b)=>b.length-a.length);
+  placed.forEach(w=>{
+    for(let tries=0;tries<200;tries++){
+      const d=rnd(dirs);
+      const r=Math.floor(Math.random()*WS_SIZE),c=Math.floor(Math.random()*WS_SIZE);
+      const dr=d[0]*1,dc=d[1]*1;
+      if(r+dr*(w.length-1)<0||r+dr*(w.length-1)>=WS_SIZE||c+dc*(w.length-1)<0||c+dc*(w.length-1)>=WS_SIZE)continue;
+      let ok=true;
+      for(let i=0;i<w.length;i++){const ch=grid[r+dr*i][c+dc*i];if(ch&&ch!==w[i]){ok=false;break}}
+      if(!ok)continue;
+      for(let i=0;i<w.length;i++)grid[r+dr*i][c+dc*i]=w[i];
+      break;
+    }
+  });
+  for(let r=0;r<WS_SIZE;r++)for(let c=0;c<WS_SIZE;c++)if(!grid[r][c])grid[r][c]=String.fromCharCode(65+Math.floor(Math.random()*26));
+  const found=[];let first=null;
+  box.innerHTML=`<p style="text-align:center;font-weight:700;margin-bottom:10px">🔎 Soek die woorde. Klik die eerste letter, dan die laaste letter.</p>
+    <div class="ws-grid" id="wsGrid" style="grid-template-columns:repeat(${WS_SIZE},34px)"></div>
+    <div class="ws-found" id="wsFound"></div>`;
+  const g=box.querySelector('#wsGrid');
+  grid.forEach((row,r)=>row.forEach((ch,c)=>{
+    const d=document.createElement('div');d.className='ws-cell';d.textContent=ch;d.dataset.r=r;d.dataset.c=c;
+    d.addEventListener('click',()=>{
+      if(!first){g.querySelectorAll('.ws-cell').forEach(x=>x.classList.remove('mark'));first={r,c};d.classList.add('mark')}
+      else{
+        const a=first,b={r,c};first=null;
+        g.querySelectorAll('.ws-cell').forEach(x=>x.classList.remove('mark'));
+        const dr=b.r-a.r,dc=b.c-a.c;
+        const len=Math.max(Math.abs(dr),Math.abs(dc))+1;
+        const sr=dr?dr/Math.abs(dr):0,sc=dc?dc/Math.abs(dc):0;
+        if(Math.abs(dr)!==Math.abs(dc)&&dr!==0&&dc!==0)return;
+        if(dr!==0&&dc!==0&&Math.abs(dr)!==Math.abs(dc))return;
+        let word='';
+        for(let i=0;i<len;i++)word+=grid[a.r+sr*i][a.c+sc*i];
+        const rev=word.split('').reverse().join('');
+        const match=words.find(w=>w===word||w===rev);
+        if(match&&!found.includes(match)){
+          found.push(match);
+          for(let i=0;i<len;i++)g.querySelector(`[data-r="${a.r+sr*i}"][data-c="${a.c+sc*i}"]`).classList.add('found');
+          renderFound();
+        }
+      }
+    });
+    g.appendChild(d);
+  }));
+  function renderFound(){
+    box.querySelector('#wsFound').innerHTML=words.map(w=>`<span class="${found.includes(w)?'done':''}">${w}</span>`).join('');
+    if(found.length===words.length)puzzleDone('wordsearch');
+  }
+  renderFound();
+}
+/* ---------- Geheue-pare ---------- */
+function memStart(box){
+  const s=getActiveSubj();
+  const pool=(s.keywords&&s.keywords.length)?s.keywords:s.flashcards.map(f=>({term:f.q,def:f.a}));
+  const pairs=shuffle(pool.slice(0,6)).map(k=>[k.term,k.def]);
+  const cards=shuffle(pairs.flatMap((p,i)=>[
+    {i,side:0,text:p[0]},
+    {i,side:1,text:p[1]}
+  ]));
+  let open=[],locked=false,moves=0,matched=0;
+  box.innerHTML=`<p style="text-align:center;font-weight:700;margin-bottom:10px">🃏 Draai twee kaarte om en pas die term by die definisie. Pogings: <span id="memMoves">0</span></p>
+    <div class="mem-grid" id="memGrid"></div>`;
+  const g=box.querySelector('#memGrid');
+  cards.forEach((c,idx)=>{
+    const d=document.createElement('div');d.className='mem-card';d.dataset.idx=idx;
+    d.innerHTML=`<div class="mem-inner"><div class="mem-face mem-back">❓</div><div class="mem-face mem-front">${esc(c.text)}</div></div>`;
+    d.addEventListener('click',()=>{
+      if(locked||d.classList.contains('flip')||d.classList.contains('matched'))return;
+      d.classList.add('flip');open.push({el:d,card:c});
+      if(open.length===2){
+        moves++;box.querySelector('#memMoves').textContent=moves;locked=true;
+        const [a,b]=open;
+        const ok=a.card.i===b.card.i&&a.card.side!==b.card.side;
+        setTimeout(()=>{
+          if(ok){a.el.classList.add('matched');b.el.classList.add('matched');matched++}
+          else{a.el.classList.remove('flip');b.el.classList.remove('flip')}
+          open=[];locked=false;
+          if(matched===pairs.length)puzzleDone('memory');
+        },650);
+      }
+    });
+    g.appendChild(d);
+  });
+}
+/* ---------- Stroombaan-laboratorium ---------- */
+function labStart(box){
+  const slots=[{id:'a',pos:'links'},{id:'b',pos:'bo'},{id:'c',pos:'regs'},{id:'d',pos:'onder'}];
+  const palette=[['Sel','🔋'],['Battery','🔋'],['Gloeilamp','💡'],['Gonser','🔔'],['Motor','⚙️'],['Skakelaar','⏻'],['Draad','〰️']];
+  const placed={};
+  box.innerHTML=`<p style="text-align:center;font-weight:700;margin-bottom:10px">🔬 Bou jou eie stroombaan: sleep komponente op die 4 plekke, dan "Koppel krag aan".</p>
+    <div class="cb-wrap">
+      <div class="cb-board">${buildSVG(slots)}<div class="cb-status not" id="labStatus">⏳ Bou eers jou stroombaan...</div></div>
+      <div class="cb-palette"><h4>🧰 Komponente</h4><div id="labPieces"></div>
+        <button class="btn btn-green btn-block mt" id="labGo">⚡ Koppel krag aan</button>
+        <button class="btn btn-gray btn-block mt btn-sm" onclick="exitPuzzle()">Terug</button></div>
+    </div>`;
+  const piecesDiv=box.querySelector('#labPieces');
+  palette.forEach(p=>{
+    const el=document.createElement('div');el.className='cb-piece';el.draggable=true;el.dataset.name=p[0];
+    el.innerHTML=`<span class="pi">${p[1]}</span>${p[0]}`;
+    el.addEventListener('dragstart',e=>e.dataTransfer.setData('text/plain',p[0]));
+    piecesDiv.appendChild(el);
+  });
+  const svg=box.querySelector('.cb-board svg');
+  const status=box.querySelector('#labStatus');
+  const iconMap=Object.fromEntries(palette);
+  svg.querySelectorAll('.cb-slot').forEach(rect=>{
+    rect.addEventListener('dragover',e=>e.preventDefault());
+    rect.addEventListener('drop',e=>{
+      e.preventDefault();
+      const name=e.dataTransfer.getData('text/plain');
+      if(!iconMap[name])return;
+      const id=rect.dataset.slot;
+      Object.keys(placed).forEach(k=>{if(placed[k]===name){svg.querySelector(`[data-slot="${k}"]`).classList.remove('filled');delete placed[k]}});
+      if(placed[id])svg.querySelector(`[data-slot="${id}"]`).classList.remove('filled');
+      placed[id]=name;
+      rect.classList.add('filled');
+      const x=parseFloat(rect.getAttribute('x'))+46,y=parseFloat(rect.getAttribute('y'))+32;
+      const g=document.createElementNS('http://www.w3.org/2000/svg','g');
+      g.setAttribute('transform',`translate(${x},${y})`);
+      const t=document.createElementNS('http://www.w3.org/2000/svg','text');
+      t.setAttribute('text-anchor','middle');t.setAttribute('font-size','32');t.textContent=iconMap[name];
+      g.appendChild(t);svg.appendChild(g);
+      status.textContent=`Geplaas: ${Object.values(placed).join(', ')||'niks nog nie'}`;
+    });
+  });
+  box.querySelector('#labGo').addEventListener('click',()=>{
+    const names=Object.values(placed);
+    const source=names.some(n=>n==='Sel'||n==='Battery');
+    const device=names.some(n=>['Gloeilamp','Gonser','Motor'].includes(n));
+    if(!source){status.textContent='❌ Geen energiebron! Plaas \'n sel of battery.';status.className='cb-status not';return}
+    if(!device){status.textContent='❌ Geen uitsettoestel! Plaas \'n gloeilamp, gonser of motor.';status.className='cb-status not';return}
+    if(!names.includes('Skakelaar')){status.textContent='⚠️ Dit werk, maar \'n skakelaar laat jou die stroom beheer.';status.className='cb-status lit';}
+    else{status.textContent='🎉 Die stroombaan werk! Geslote lus: die toestel skakel die energie om.';status.className='cb-status lit';}
+    const devEnergy={'Gloeilamp':'ligenergie','Gonser':'klankenergie','Motor':'bewegingsenergie'};
+    names.forEach(n=>{if(devEnergy[n]){puzzleDone('lab');box.insertAdjacentHTML('beforeend',`<div class="tip mt" style="text-align:center">💡 Die ${n} skakel elektriese energie om na <b>${devEnergy[n]}</b>!</div>`)}});
+  });
+}
+/* ---------- Benoem-uitdaging ---------- */
+function labelPStart(box){
+  const q={q:'Benoem al die komponente van die stroombaan',diagram:'circuit1',
+    slots:LABEL_DIAGRAMS.circuit1.slots,names:LABEL_DIAGRAMS.circuit1.names,
+    explain:'Elke komponent het sy eie simbool in die diagram.'};
+  box.innerHTML=`<p style="text-align:center;font-weight:700;margin-bottom:10px">🏷️ Benoem die komponente — kies 'n naam, dan klik 'n nommer.</p>`;
+  const holder=document.createElement('div');box.appendChild(holder);
+  holder.innerHTML=questionHTML(q);
+  setupQuestionDOM(holder,q,ok=>{if(ok){puzzleDone('labelp');confetti()}});
+}
+/* ================= AI-TUTOR ================= */
+let TUTOR={open:false};
+let practiceFocus=null;
+function tutorInit(){}
+function tutorToggle(){
+  const p=document.getElementById('tutorPanel');
+  TUTOR.open=!TUTOR.open;
+  p.classList.toggle('hidden',!TUTOR.open);
+  if(TUTOR.open){
+    const chat=document.getElementById('tutorChat');
+    if(!chat.children.length)tutorGreet();
+    document.getElementById('tutorInput').focus();
+    renderTutorChips();
+  }
+}
+function tutorGreet(){
+  const p=getProfile(),s=getActiveSubj();
+  document.getElementById('tutorSub').textContent='Besig met: '+s.name;
+  addMsg('bot','Hallo '+(p?profileName(p).split(' ')[0]:'')+'! 👋 Ek is jou AI-Tutor.\nEk ken die hele leerwerk van "'+s.name+'". Vra my:\n• "Wat is \'n geleier?" of "Verduidelik veiligheid"\n• "Gee my \'n wenk"\n• "Hoe moet ek studeer?"\n• "Toets my oor geleiers"');
+}
+function addMsg(who,text){
+  const chat=document.getElementById('tutorChat');
+  const d=document.createElement('div');
+  d.className='t-msg '+who;
+  d.textContent=text;
+  chat.appendChild(d);
+  chat.scrollTop=chat.scrollHeight;
+  return d;
+}
+function addMsgHTML(who,html){
+  const chat=document.getElementById('tutorChat');
+  const d=document.createElement('div');
+  d.className='t-msg '+who;
+  d.innerHTML=html;
+  chat.appendChild(d);
+  chat.scrollTop=chat.scrollHeight;
+}
+function renderTutorChips(){
+  const s=getActiveSubj();
+  const chips=[];
+  const weak=(activeSubjConcepts()||[]).filter(c=>{const pct=conceptPct(c);return pct===null||pct<60});
+  if(weak.length&&CONCEPTS[weak[0]])chips.push('Verduidelik '+CONCEPTS[weak[0]].name);
+  if(s.sections[0])chips.push("Wat is 'n stroombaan?");
+  chips.push("Wat is 'n geleier?","Wat is 'n isoleerder?","Gee my 'n wenk","Hoe moet ek studeer?");
+  if(DB.activeTest&&!DB.activeTest.finished&&DB.activeTest.profileId===DB.activeProfileId)chips.push('💡 Wenk vir hierdie vraag');
+  document.getElementById('tutorChips').innerHTML=chips.map(c=>`<button onclick="tutorAsk('${esc(c).replace(/'/g,'\\\'')}')">${esc(c)}</button>`).join('');
+}
+function tutorAsk(pre){
+  const inp=document.getElementById('tutorInput');
+  const q=(pre!==undefined)?pre:inp.value.trim();
+  if(!q)return;
+  if(pre===undefined)inp.value='';
+  addMsg('user',q);
+  const typing=addMsg('bot','⏳ …');
+  setTimeout(()=>{typing.remove();tutorReply(q)},400);
+}
+function norm(s){return s.toLowerCase().replace(/[^a-z0-9à-ÿ ]/g,' ').replace(/\s+/g,' ').trim()}
+function tokens(q){return new Set(norm(q).split(' ').filter(w=>w.length>2))}
+function overlap(q,text){
+  const qw=tokens(q),tw=tokens(text);
+  if(!qw.size)return 0;
+  let hit=0;
+  qw.forEach(w=>{if(tw.has(w))hit++});
+  return hit/qw.size;
+}
+function tutorReply(raw){
+  const s=getActiveSubj();
+  const q=norm(raw);
+
+  /* 1. Wenk vir die huidige toetsvraag */
+  if(/(wenk|hint|vasgevang|stuck|kan nie antwoord)/.test(q)&&DB.activeTest&&!DB.activeTest.finished&&DB.activeTest.profileId===DB.activeProfileId){
+    const hint=tutorHintForCurrent();
+    if(hint){addMsg('bot',hint);renderTutorChips();return}
+  }
+
+  /* 2. Studeerplan */
+  if(/(hoe moet ek studeer|studeerplan|studieplan|waar begin ek|plan)/.test(q)){
+    addMsg('bot',tutorStudyPlan());renderTutorChips();return;
+  }
+
+  /* 3. Toets my oor 'n konsep */
+  const concMatch=Object.entries(CONCEPTS).find(([id,c])=>{
+    const cn=norm(c.name);
+    return q.includes(cn)||cn.split(' ').some(w=>w.length>3&&q.includes(w));
+  });
+  if(/(toets my|eksamen|vasvra|oefen|wil leer)/.test(q)&&concMatch){
+    const [id,c]=concMatch;
+    practiceFocus=id;
+    addMsgHTML('bot',"Goeie plan! 🎯 Ek maak 'n oefening oor <b>"+c.ico+' '+c.name+'</b> oop. Klik hier: <span class="t-link" onclick="go(\'practice\')">→ Gaan oefen</span>');
+    renderTutorChips();return;
+  }
+
+  /* 4. Flitskaart-vraag herken */
+  let bestFc=null,bestScore=0;
+  s.flashcards.forEach(f=>{
+    const sc=overlap(q,f.q);
+    if(sc>bestScore){bestScore=sc;bestFc=f}
+  });
+  if(bestFc&&bestScore>=0.45){
+    addMsgHTML('bot','📇 Goeie vraag! Die antwoord is:\n<b>'+esc(bestFc.a)+'</b>\n\nOnthou: '+esc(bestFc.q)+'\n— dit is een van jou flitskaarte. As jy hom reg gehad het, merk hom as "Ek ken dit"!');
+    renderTutorChips();return;
+  }
+
+  /* 5. Sleutelwoord */
+  let bestKw=null,bestKwScore=0;
+  s.keywords.forEach(k=>{
+    const sc=overlap(q,k.term);
+    if(sc>bestKwScore){bestKwScore=sc;bestKw=k}
+  });
+  if(bestKw&&bestKwScore>=0.4){
+    addMsgHTML('bot','🔑 <b>'+esc(bestKw.term)+'</b>\n'+esc(bestKw.def)+'\n\nWil jy dit oefen? <span class="t-link" onclick="tutorAsk(\'Toets my oor '+esc(bestKw.term)+'\')">Toets my</span>');
+    renderTutorChips();return;
+  }
+
+  /* 6. Afdeling/opsomming */
+  let bestSec=null,bestSecScore=0;
+  s.sections.forEach(sec=>{
+    const text=sec.title+' '+sec.points.join(' ');
+    const sc=overlap(q,text);
+    if(sc>bestSecScore){bestSecScore=sc;bestSec=sec}
+  });
+  if(bestSec&&bestSecScore>=0.2){
+    const pts=bestSec.points.slice(0,4).map(p=>'• '+p.replace(/<[^>]+>/g,'')).join('\n');
+    addMsgHTML('bot','📖 <b>'+esc(bestSec.title)+'</b>\n'+esc(pts)+'\n\n<span class="t-link" onclick="goToSection(\''+bestSec.id+'\')">→ Lees die volle opsomming</span>');
+    renderTutorChips();return;
+  }
+
+  /* 7. Groet */
+  if(/(hallo|hi|goeie|hei|hey|more|middag|aand|dag)/.test(q)&&tokens(q).size<=3){
+    addMsg('bot','Hallo daar! 👋 Hoe kan ek help? Vra my oor enige konsep in '+s.name+' — of druk een van die knoppies hier onder.');
+    renderTutorChips();return;
+  }
+
+  /* 8. Verstek */
+  addMsg('bot','Hmm, ek het nie presies daardie antwoord in die leerwerk nie. 🤔 Probeer:\n• "Wat is \'n sel?"\n• "Verduidelik veiligheid"\n• "Gee my \'n wenk"\n• "Hoe moet ek studeer?"');
+  renderTutorChips();
+}
+function tutorHintForCurrent(){
+  const t=DB.activeTest,s=getActiveSubj();
+  const idx=t.answers.findIndex(a=>a==null);
+  const q=t.questions[idx];
+  if(!q)return null;
+  const c=CONCEPTS[q.concept];
+  const sec=s.sections.find(x=>x.concept===q.concept);
+  let h='💡 Wenk vir vraag '+(idx+1)+':\n';
+  h+='• Die vraag handel oor: '+(c?c.ico+' '+c.name:q.type)+'.\n';
+  if(sec)h+='• Hersien: '+sec.title+'\n• Onthou: '+sec.points[0].replace(/<[^>]+>/g,'');
+  h+='\n\nLees die vraag mooi en dink aan die sleutelwoorde. Jy kan dit doen! 💪';
+  return h;
+}
+function tutorStudyPlan(){
+  const s=getActiveSubj();
+  const weak=(activeSubjConcepts()||[]).filter(c=>{const pct=conceptPct(c);return pct===null||pct<60});
+  let m='Hier is jou persoonlike studeerplan 📋 vir "'+s.name+'":\n';
+  m+='1️⃣ Lees die opsommings in Studeer en merk hulle as "klaar gelees".\n';
+  m+='2️⃣ Gaan deur al die flitskaarte; plaas die wat jy ken in boks 2+.\n';
+  if(weak.length)m+='3️⃣ Fokus ekstra op: '+(weak.map(c=>CONCEPTS[c]?CONCEPTS[c].name:c).join(', '))+'.\n';
+  m+='4️⃣ Doen die oefeninge en speel die puzzles.\n';
+  m+='5️⃣ Skryf die Mini-toets (30). Kry jy 80%+, is jy reg vir die Volle toets!\n';
+  m+='\nJou doel: 100% 💯 — ek glo in jou!';
+  return m;
+}
+/* ================= TOETSE ================= */
+const TEST_PRESETS=[
+  {id:'mini',n:30,ppq:1,name:'Mini-toets',ico:'🟢',d:'30 vrae — vinnige kontrole'},
+  {id:'standaard',n:40,ppq:1,name:'Standaard',ico:'🟠',d:'40 vrae — goeie oefening'},
+  {id:'vol',n:50,ppq:1,name:'Volle toets',ico:'🔴',d:'50 vrae — soos die regte toets'},
+  {id:'eksamen',n:50,ppq:2,name:'Eksamen (100 punte)',ico:'💎',d:'50 vrae x 2 punte = 100 punte'}
+];
+function qPool(){
+  const s=getActiveSubj();
+  if(s.customQ&&s.customQ.length)return s.customQ;
+  return Q;
+}
+function genQuestions(n){
+  const pool=shuffle(qPool().slice());
+  const out=[];
+  const concepts=[...new Set(Q.map(q=>q.concept))];
+  concepts.forEach(c=>{
+    const tq=pool.filter(q=>q.concept===c);
+    if(tq.length&&out.length<n)out.push(makeQ(tq.pop()));
+  });
+  const types=['mc','tf','fill','complete','match','label','build'];
+  types.forEach(t=>{
+    const tq=pool.filter(q=>q.type===t);
+    if(tq.length&&out.length<n)out.push(makeQ(tq.pop()));
+  });
+  let i=0;
+  while(out.length<n){out.push(makeQ(pool[i%pool.length]));i++}
+  return shuffle(out);
+}
+function correctText(q){
+  if(q.type==='mc'&&q.multi)return q.answer.join(', ');
+  if(q.type==='mc')return q.options[q.answer];
+  if(q.type==='tf')return q.answer?'Waar':'Vals';
+  if(q.type==='fill'||q.type==='complete')return q.answer;
+  if(q.type==='match')return q.pairs.map(p=>p[0]+' ↔ '+p[1]).join(' • ');
+  if(q.type==='label')return q.slots.map(s=>s.name).join(', ');
+  if(q.type==='build')return q.slots.map(s=>s.name).join(' → ');
+  return '';
+}
+function userAnswerText(q){
+  if(q.answer===undefined||q.answer===null)return '—';
+  if(q.type==='mc'&&q.multi)return Array.isArray(q.answer)?q.answer.join(', '):'—';
+  if(q.type==='mc')return q.options[q.answer];
+  if(q.type==='tf')return q.answer?'Waar':'Vals';
+  if(q.type==='fill'||q.type==='complete')return q.answer;
+  if(q.type==='match')return Array.isArray(q.answer)?q.answer.map(p=>q.left[p.li]+' ↔ '+q.right[p.ri]).join(' • '):'—';
+  if(q.type==='label'){const m=q.answer||{};return Object.keys(m).map(k=>k).join(', ')||'—'}
+  if(q.type==='build'){const m=q.answer||{};return Object.keys(m).map(k=>m[k]).join(', ')||'—'}
+  return '—';
+}
+function renderTests(){
+  const t=DB.activeTest;
+  document.getElementById('resumeAreaTests').innerHTML=resumeCardHTML();
+  const setup=document.getElementById('testSetup');
+  if(t&&t.profileId===DB.activeProfileId&&t.subjectId===DB.activeSubject&&!t.finished){setup.classList.add('hidden');return}
+  setup.classList.remove('hidden');
+  const s=getActiveSubj();
+  const typeChips=['🔵 Vasvra','⚪ Waar/Vals','✏️ Vul in','🧩 Voltooi','🔗 Pas kolom','🏷️ Benoem','🔨 Bou & benoem'];
+  setup.innerHTML=`<div class="card">
+    <h3 style="margin-bottom:6px">Kies jou toets vir: ${s.emoji} ${esc(s.name)}</h3>
+    <p style="color:var(--muted);margin-bottom:14px">Elke keer wat jy 'n toets begin, word die vrae <b>geskommel en nuut gemaak</b>. Jy kan uithaal en later voortgaan — jou vordering word gestoor.</p>
+    <div class="grid cols-2">
+      ${TEST_PRESETS.map(p=>`
+        <div class="tile" onclick="startTest('${p.id}')" style="text-align:center">
+          <span class="t-ico">${p.ico}</span>
+          <h3>${p.name}</h3>
+          <p>${p.d}</p>
+          <span class="chip">${p.n} vrae = ${p.n*p.ppq} punte</span>
+        </div>`).join('')}
+    </div>
+    <div class="mt">
+      <div class="section-title" style="margin-top:6px"><span class="st-ico">🎲</span> Vraagsoorte in elke toets</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">${typeChips.map(c=>`<span class="badge-soft">${c}</span>`).join('')}</div>
+      <p class="print-note mt">💡 Wenk: begin met die Mini-toets. Kry jy 80%+, is jy reg vir die Volle toets. Mik vir 100%!</p>
+    </div>
+  </div>`;
+}
+function startTest(presetId){
+  const s=getActiveSubj();
+  const p=TEST_PRESETS.find(x=>x.id===presetId);
+  const qs=genQuestions(p.n);
+  qs.forEach(q=>q.correctText=correctText(q));
+  DB.activeTest={profileId:DB.activeProfileId,subjectId:DB.activeSubject,name:p.name,type:p.n+' vrae',n:p.n,ppq:p.ppq,total:p.n*p.ppq,
+    questions:qs,answers:Array(p.n).fill(undefined),startedAt:Date.now(),finished:false};
+  saveDB();renderResumePill();renderTestQ(0);
+}
+function resumeTest(){
+  const t=DB.activeTest;
+  if(!t||t.profileId!==DB.activeProfileId)return;
+  const idx=t.answers.findIndex(a=>a==null);
+  renderTestQ(idx<0?0:idx);
+}
+function discardTest(){DB.activeTest=null;saveDB();renderResumePill();renderTests()}
+function exitTest(){saveDB();renderResumePill();go('tests')}
+function renderTestQ(i){
+  const t=DB.activeTest;
+  if(!t)return;
+  document.getElementById('testSetup').classList.add('hidden');
+  document.getElementById('testResult').classList.add('hidden');
+  document.getElementById('testRun').classList.remove('hidden');
+  document.getElementById('testTitle').textContent=t.name+' • '+getActiveSubj().name;
+  document.getElementById('testQMeta').textContent='Vraag '+(i+1)+'/'+t.n+' • '+t.total+' punte';
+  document.getElementById('testBar').style.width=Math.round(100*i/t.n)+'%';
+  const q=t.questions[i];
+  const box=document.getElementById('testBox');
+  box.innerHTML=questionHTML(q);
+  setupQuestionDOM(box,q,ok=>{
+    t.answers[i]={ok,picked:q.answer};
+    recordConcept(q.concept,ok);
+    saveDB();renderResumePill();
+    if(i+1>=t.n)finishTest();
+    else renderTestQ(i+1);
+  });
+}
+function finishTest(){
+  const t=DB.activeTest;
+  const correct=t.answers.filter(a=>a&&a.ok).length;
+  const score=correct*t.ppq;
+  const pct=Math.round(100*score/t.total);
+  DB.history.unshift({profileId:t.profileId,subjectId:t.subjectId,date:Date.now(),name:t.name,type:t.type,
+    score,total:t.total,pct,n:t.n,ppq:t.ppq,
+    questions:t.questions.map((q,i)=>({q:q.q,type:q.type,concept:q.concept,correctText:q.correctText,
+      userText:userAnswerText(q),ok:!!(t.answers[i]&&t.answers[i].ok)}))});
+  DB.history=DB.history.slice(0,60);
+  const p=getProg();
+  if(score>(p.best||0))p.best=score;
+  DB.activeTest=null;
+  saveDB();renderResumePill();
+  document.getElementById('testRun').classList.add('hidden');
+  document.getElementById('testResult').classList.remove('hidden');
+  const res=document.getElementById('testResult');
+  if(pct>=80){confetti();sfx('win')}
+  const mood=pct>=80?'🎉':pct>=50?'😊':'💪';
+  const weak={};
+  t.questions.forEach((q,i)=>{if(!(t.answers[i]&&t.answers[i].ok))weak[q.concept]=(weak[q.concept]||0)+1});
+  const weakList=Object.entries(weak).map(([c,n])=>`${CONCEPTS[c]?CONCEPTS[c].ico+' '+CONCEPTS[c].name:c} (${n})`).join(', ')||'geen — jy is sterk in al die konsepte!';
+  const grad=pct>=80?'#16a34a,#22c55e':pct>=50?'#d97706,#f59e0b':'#dc2626,#ef4444';
+  res.innerHTML=`
+    <div class="result-banner" style="background:linear-gradient(120deg,${grad})">
+      <div style="font-size:1.2rem;font-weight:700">${mood} ${t.name} klaar!</div>
+      <div class="big">${score}/${t.total}</div>
+      <div style="font-size:1.2rem;font-weight:800">${pct}%</div>
+      <div style="margin-top:8px;font-size:.95rem">${pct>=80?'Uitstekend — jy is reg vir die toets!':pct>=50?'Goeie werk — studeer die swak konsepte en probeer weer.':'Moenie moed verloor nie — lees die opsommings en probeer weer.'}</div>
+    </div>
+    <div class="card mb">
+      <div class="section-title" style="margin-top:0"><span class="st-ico">🧠</span> Konsepte om te hersien</div>
+      <p style="color:var(--muted)">${esc(weakList)}</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px">
+        <button class="btn btn-primary" onclick="go('study')">📖 Gaan studeer</button>
+        <button class="btn btn-amber" onclick="renderTests();go('tests')">📝 Skryf weer</button>
+        <button class="btn btn-gray" onclick="go('dashboard')">🏠 Tuis</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="section-title" style="margin-top:0"><span class="st-ico">📋</span> Antwoord-oorsig</div>
+      ${t.questions.map((q,i)=>{
+        const a=t.answers[i];
+        const ok=a&&a.ok;
+        return `<div class="hist-row" style="align-items:flex-start">
+          <span style="font-size:1.2rem">${ok?'✅':'❌'}</span>
+          <div style="flex:1;min-width:220px">
+            <b style="font-size:.9rem">${i+1}. ${esc(q.q)}</b><br>
+            <span style="font-size:.82rem;color:var(--muted)">Jou antwoord: <b style="color:${ok?'#16a34a':'#dc2626'}">${esc(a?userAnswerText(q):'—')}</b></span><br>
+            ${ok?'':`<span style="font-size:.82rem;color:#16a34a">Regte antwoord: <b>${esc(q.correctText)}</b></span>`}
+          </div>
+        </div>`;
+      }).join('')}
+    </div>`;
+}
+function renderProgress(){
+  const p=getProg(),s=getActiveSubj();
+  document.getElementById('progTopics').innerHTML=(activeSubjConcepts()||[]).map(c=>{
+    const pct=conceptPct(c),lv=conceptLevel(pct),cc=CONCEPTS[c];
+    return `<div class="topic-row">
+      <span class="t-ico">${cc?cc.ico:'📘'}</span>
+      <div class="t-info">
+        <div class="t-name"><span>${cc?cc.name:c}</span><span class="t-pct">${pct===null?'—':pct+'%'}</span></div>
+        <div class="bar"><i style="width:${pct===null?0:pct}%;background:${lv.color}"></i></div>
+      </div>
+      <span class="level-pill" style="background:${lv.color}22;color:${lv.color}">${lv.label}</span>
+    </div>`;
+  }).join('');
+  const hist=myHistory();
+  document.getElementById('progChart').innerHTML=hist.length?hist.slice(0,10).reverse().map((h,i)=>
+    `<div class="cb"><i style="height:${h.pct}%"></i><small>${h.pct}%</small></div>`).join('')
+    :'<div class="empty-state" style="width:100%"><div class="e-ico">📊</div>Nog geen toetse nie</div>';
+  document.getElementById('progHistory').innerHTML=hist.length?hist.slice().reverse().map(h=>{
+    const cls=h.pct>=80?'score-good':h.pct>=50?'score-ok':'score-bad';
+    return `<div class="hist-row">
+      <span>📝</span>
+      <div><b>${esc(h.name)}</b> <span class="badge-soft">${h.type}</span><br><span class="h-date">${new Date(h.date).toLocaleString('af-ZA',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</span></div>
+      <span class="h-score ${cls}">${h.score}/${h.total} (${h.pct}%)</span>
+    </div>`;
+  }).join(''):'<div class="empty-state"><div class="e-ico">📝</div>Nog geen toetse geskryf nie</div>';
+  document.getElementById('progFlash').innerHTML=Object.keys(p.flash).length?(()=>{
+    const boxes=[0,0,0,0];
+    Object.values(p.flash).forEach(f=>boxes[f.box-1]++);
+    return `<div class="counter"><span class="c-ico">🃏</span><div><div class="c-n">${boxes[0]||0}/${s.flashcards.length}</div><div class="c-l">Boks 1</div></div></div>
+      <div class="counter mt"><span class="c-ico">🏆</span><div><div class="c-n">${boxes[3]||0}</div><div class="c-l">Boks 4 (meester)</div></div></div>
+      <p class="print-note mt">Bokse 2–3: ${(boxes[1]||0)+(boxes[2]||0)} kaarte</p>`;
+  })():'<div class="empty-state"><div class="e-ico">🃏</div>Begin met flitskaarte</div>';
+  const readN=Object.keys(p.read).length;
+  document.getElementById('progStudy').innerHTML=`<div class="counter"><span class="c-ico">📖</span><div><div class="c-n">${readN}/${s.sections.length}</div><div class="c-l">Opsommings gelees</div></div></div>
+    <div class="counter mt"><span class="c-ico">🗺️</span><div><div class="c-n">${Object.keys(p.guide).length}/${s.guide.length}</div><div class="c-l">Studiegids stappe</div></div></div>`;
+  document.getElementById('progPlay').innerHTML=`<div class="counter"><span class="c-ico">🎯</span><div><div class="c-n">${p.exercises||0}</div><div class="c-l">Oefeninge</div></div></div>
+    <div class="counter mt"><span class="c-ico">🧩</span><div><div class="c-n">${Object.keys(p.puzzles).length}/5</div><div class="c-l">Puzzles</div></div></div>`;
+  const bgs=badges();
+  document.getElementById('progBadges').innerHTML=bgs.map(b=>`<div class="card" style="text-align:center;padding:14px"><div style="font-size:2rem">${b.ico}</div><b style="font-size:.9rem">${b.t}</b><p style="font-size:.78rem;color:var(--muted)">${b.d}</p></div>`).join('');
+}
+function resetAll(){
+  if(!confirm('Is jy seker? Dit vee alle vordering vir hierdie vak uit.'))return;
+  if(DB.progress[DB.activeProfileId])delete DB.progress[DB.activeProfileId][DB.activeSubject];
+  DB.history=DB.history.filter(h=>h.profileId===DB.activeProfileId&&h.subjectId!==DB.activeSubject);
+  DB.activeTest=null;
+  saveDB();renderResumePill();go('progress');
+}
+/* ================= MATERIAAL OP TE LAAI ================= */
+function renderUpload(){
+  const items=Object.entries(DB.subjects).filter(([id,s])=>id!==SUBJECT_NW.id&&s.data);
+  document.getElementById('subjectList').innerHTML=items.length?items.map(([id,s])=>`
+    <div class="hist-row"><span>${s.data.emoji}</span>
+      <div><b>${esc(s.data.name)}</b><br><span class="h-date">${s.data.sections.length} opsommings • ${s.data.flashcards.length} flitskaarte</span></div>
+      <button class="btn btn-sm btn-gray" onclick="deleteSubject('${id}')">🗑️</button>
+    </div>`).join(''):'<div class="empty-state"><div class="e-ico">📁</div>Nog geen eie vakke nie — voeg jou eerste een hier links by.</div>';
+  const subs=[SUBJECT_NW,...items.map(([id,s])=>s.data)];
+  document.getElementById('subjectSwitchList').innerHTML=subs.map(s=>`
+    <div class="check-row" onclick="switchSubject('${s.id}')">
+      <input type="radio" ${s.id===DB.activeSubject?'checked':''} onclick="event.stopPropagation();switchSubject('${s.id}')">
+      <span>${s.emoji} ${esc(s.name)}</span>
+    </div>`).join('');
+  const drop=document.getElementById('upDrop');
+  drop.onclick=()=>document.getElementById('upFile').click();
+  const fileInput=document.getElementById('upFile');
+  fileInput.onchange=()=>{
+    const f=fileInput.files[0];
+    if(!f)return;
+    const reader=new FileReader();
+    reader.onload=e=>{document.getElementById('upText').value=e.target.result;document.getElementById('upName').value=f.name.replace(/\.(txt|md|markdown)$/i,'')};
+    reader.readAsText(f);
+  };
+  drop.addEventListener('dragover',e=>e.preventDefault());
+  drop.addEventListener('drop',e=>{
+    e.preventDefault();
+    const f=e.dataTransfer.files[0];
+    if(!f)return;
+    const reader=new FileReader();
+    reader.onload=ev=>{document.getElementById('upText').value=ev.target.result;document.getElementById('upName').value=f.name.replace(/\.(txt|md|markdown)$/i,'')};
+    reader.readAsText(f);
+  });
+}
+function deleteSubject(id){
+  if(!confirm('Vee hierdie vak uit?'))return;
+  delete DB.subjects[id];
+  DB.history=DB.history.filter(h=>h.subjectId!==id);
+  if(DB.activeSubject===id)DB.activeSubject=SUBJECT_NW.id;
+  saveDB();
+  refreshSubjectSelect();
+  renderUpload();renderResumePill();go('upload');
+}
+function parseSubject(name,text){
+  const id='subj_'+Date.now();
+  const lines=text.split(/\r?\n/);
+  const sections=[];const flashcards=[];const keywords=[];
+  let cur=null;let pendingQ=null;
+  const pushSection=()=>{if(cur&&cur.points.length){sections.push(cur)}cur=null};
+  const blankWord=s=>{
+    const words=s.split(/\s+/).filter(w=>w.length>5&&!/^['’(\d\-]/.test(w)&&!/[.!?,;:]$/.test(w));
+    if(!words.length)return null;
+    const w=words[Math.floor(Math.random()*words.length)];
+    return s.replace(w,'____');
+  };
+  lines.forEach(raw=>{
+    const line=raw.trim();
+    if(!line)return;
+    if(/^#{1,3}\s+/.test(line)&&/Opsomming|Notas|Konsep/i.test(line)){
+      pushSection();
+      const title=line.replace(/^#{1,3}\s+/,'').replace(/^Opsomming:?\s*/i,'').trim()||'Opsomming';
+      cur={id:'s'+sections.length,title,ico:'📄',concept:'custom',points:[],notes:[]};
+      return;
+    }
+    const qm=line.match(/^(?:V|Vraag|Q|Question)\s*[:\-]\s*(.+)$/i);
+    const am=line.match(/^(?:A|Antwoord|Answer)\s*[:\-]\s*(.+)$/i);
+    if(qm){pushSection();pendingQ=qm[1];return}
+    if(am&&pendingQ){flashcards.push({q:pendingQ,a:am[1],concept:'custom'});pendingQ=null;return}
+    if(pendingQ){pendingQ+=' '+line;return}
+    if(/^[-•*]\s+/.test(line)){
+      const pt=line.replace(/^[-•*]\s+/,'');
+      if(cur)cur.points.push(pt);
+      else{
+        const bl=blankWord(pt);
+        if(bl)flashcards.push({q:'Voltooi: '+bl,a:pt,concept:'custom'});
+      }
+      return;
+    }
+    if(cur){cur.points.push(line)}
+    else{
+      const bl=blankWord(line);
+      if(bl)flashcards.push({q:'Voltooi: '+bl,a:line,concept:'custom'});
+    }
+  });
+  pushSection();
+  if(!sections.length)sections.push({id:'s0',title:'Opsomming',ico:'📄',concept:'custom',points:['(Geen opsommings gevind nie — plak jou notas as "- bullet punte")'],notes:[]});
+  if(!flashcards.length&&sections.length)flashcards.push({q:'Wat is die belangrikste feit oor hierdie werk?',a:sections[0].points[0]||'Lees die opsommings',concept:'custom'});
+  const customQ=[];
+  const others=flashcards.map(f=>f.a).filter(Boolean);
+  const lastWord=s=>{const m=s.trim().match(/([\wÀ-ž]+)[.!?,;:]?$/);return m?m[1]:''};
+  const blankLast=s=>s.trim().replace(/([\wÀ-ž]+)([.!?,;:]?)$/,'____$2');
+  flashcards.forEach((f,i)=>{
+    if(i%3===0){
+      const wrong=pick(others.filter(o=>o!==f.a),3);
+      const o=shuffle([f.a,...wrong]);
+      customQ.push({type:'mc',concept:'custom',q:f.q,options:o,answer:o.indexOf(f.a),explain:'Volgens jou studiemateriaal: '+f.a});
+    }else if(i%3===1){
+      customQ.push({type:'tf',concept:'custom',q:'Waar of vals: '+f.a,answer:Math.random()>0.4,explain:'Volgens jou materiaal: '+f.a});
+    }else{
+      const w=lastWord(f.a);
+      const othersW=pick(others.map(o=>lastWord(o)).filter(x=>x&&x!==w),3);
+      const opts=shuffle([w,...othersW]);
+      customQ.push({type:'fill',concept:'custom',q:'Voltooi: '+blankLast(f.a),options:opts,answer:w,explain:f.a});
+    }
+  });
+  return{id,name,emoji:'📘',color:'#0ea5e9',sections,keywords,flashcards,guide:[
+    {t:'Lees die opsommings',d:'Gaan deur al die opsommings van hierdie vak.',act:'study'},
+    {t:'Leer die flitskaarte',d:'Gaan deur al die flitskaarte tot jy hulle ken.',act:'flashcards'},
+    {t:'Oefen die vasvrae',d:'Die vasvrae is uit jou eie materiaal gemaak.',act:'practice'},
+    {t:'Skryf die mini-toets',d:'30 vrae om te toets waar jy staan.',act:'tests'},
+    {t:'Skryf die volle toets',d:'50 vrae — mik vir 80% of meer.',act:'tests'}
+  ],mindmap:{center:name.replace(/^.*?[:：]\s*/,''),branches:sections.slice(0,6).map((s,i)=>({label:s.title.slice(0,18),target:s.id,children:(s.points||[]).slice(0,3).map(p=>p.length>16?p.slice(0,16)+'…':p)}))},
+    customQ};
+}
+function createSubject(){
+  const name=document.getElementById('upName').value.trim();
+  const text=document.getElementById('upText').value.trim();
+  if(!name||!text){modal("<h3>⚠️ Nog nie reg nie</h3><p>Gee eers die vak 'n naam en plak jou studiemateriaal in.</p><button class='btn btn-primary btn-block mt' onclick='closeModal()'>OK</button>");return}
+  const data=parseSubject(name,text);
+  DB.subjects[data.id]={created:Date.now(),custom:true,data};
+  saveDB();
+  refreshSubjectSelect();
+  switchSubject(data.id);
+  modal(`<h3>✅ ${data.emoji} ${esc(data.name)} geskep!</h3>
+    <p style="color:var(--muted)">Die platform het outomaties gemaak:</p>
+    <ul style="padding-left:20px;margin:10px 0">
+      <li>${data.sections.length} opsommings</li>
+      <li>${data.flashcards.length} flitskaarte</li>
+      <li>'n Mindmap en studiegids</li>
+      <li>'n Vraagbank vir toetse en oefeninge</li>
+    </ul>
+    <button class="btn btn-primary btn-block" onclick="closeModal();go('study')">📖 Begin leer!</button>`);
+  saveDB();
+  renderUpload();
+}
+studyTabs();
+init();
+</script>
+</body>
+</html>
